@@ -8,6 +8,7 @@ This specification defines the exact mental models, architectural laws, security
 > **Enterprise Security Manual:** Read [`SECURITY.md`](./SECURITY.md) for strict defensive engineering, zero-tampering payment laws, secrets hygiene, IDOR protection, and DPDP Act compliance.
 > **Recommendation & Matching Engine:** Read [`RECOMMENDATION_ALGORITHMS.md`](./RECOMMENDATION_ALGORITHMS.md) for customer-tailor match scores, fabric compatibility models, Bayesian ratings, and smart bundle affinity algorithms.
 > **AI Guardrails & Anti-Hallucination Protocol:** Read [`AI_GUARDRAILS.md`](./AI_GUARDRAILS.md) (or `guardrails.md`) for strict documentation-first coding, zero random libraries without permission, and self-correction rules.
+> **Git, GitHub & DevOps Protocols:** Read [`GIT_AND_DEVOPS.md`](./GIT_AND_DEVOPS.md) (or `git.md` / `devops.md`) for atomic commits, branch pruning, conflict resolution, Docker orchestration, and CI/CD deployment safety.
 
 ---
 

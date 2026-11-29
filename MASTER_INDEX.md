@@ -18,6 +18,7 @@ flowchart TD
     Decision -->|"🔒 Auth, Payments, Webhooks, IDOR, Zod, Secrets"| Sec["SECURITY.md"]
     Decision -->|"🧠 Tailor Match Score, Fabric Rules, Upsells"| Rec["RECOMMENDATION_ALGORITHMS.md"]
     Decision -->|"🛑 Writing Code, Adding Packages, Next 15 Rules"| Guard["AI_GUARDRAILS.md<br>(guardrails.md)"]
+    Decision -->|"🌿 Git Commits, Branches, Conflicts, DevOps, Docker"| GitDev["GIT_AND_DEVOPS.md<br>(git.md / devops.md)"]
     Decision -->|"⚙️ Architecture, Ports, Docker, Turborepo Commands"| Arch["AGENTS.md<br>(agent.md)"]
     Decision -->|"🛠️ Troubleshooting, RCA, Step-by-Step Playbook"| Skill["SKILL.md"]
 ```
@@ -29,6 +30,7 @@ flowchart TD
 | Domain & Working Task | Master File | Short Alias | When Must an AI Read This File? |
 | :--- | :--- | :--- | :--- |
 | **Architectural Laws & Ports** | [`AGENTS.md`](./AGENTS.md) | `agent.md` | **Before starting any new feature or route.** Governs the 5 Non-Negotiable Laws, decoupled ports (3000, 3001, 5434, 27018, 6380), service layer pattern, and zero tech disclosure. |
+| **Git, GitHub & DevOps Protocols** | [`GIT_AND_DEVOPS.md`](./GIT_AND_DEVOPS.md) | `git.md` / `devops.md` | **When committing, pushing, managing branches, or configuring Docker/CI.** Conventional commits, conflict resolution, duplicate branch pruning, Docker commands, and deployment safety. |
 | **Grounded Engineering & Anti-Hallucination** | [`AI_GUARDRAILS.md`](./AI_GUARDRAILS.md) | `guardrails.md` | **Before writing or refactoring any code.** Enforces "Read Docs First", Next.js 15/React 19 rules, self-correction triggers, and the **Zero-Random-Library mandate** (no `pnpm add` without explicit user permission). |
 | **Enterprise UI & Design System** | [`UI_GUIDELINES.md`](./UI_GUIDELINES.md) | `ui.md` | **When building or styling any frontend UI, card, modal, or input.** Enforces the 8-point spatial system, 6 mandatory component states, typography scale, tabular numbers, and mobile ergonomics. |
 | **Ground Reality & Business Model** | [`GROUND_REALITY.md`](./GROUND_REALITY.md) | — | **When designing customer flows, pricing, or tailor onboarding.** Contains deep field research on Indian local tailors, customer psychology, the 2-inch inner margin law, reverse-logistics, and unit economics. |
