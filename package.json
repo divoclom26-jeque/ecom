@@ -1,0 +1,17 @@
+{
+  "name": "enterprise-ecom",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "clean": "turbo clean"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.4"
+  },
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
