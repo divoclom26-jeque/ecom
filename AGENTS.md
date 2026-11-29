@@ -92,6 +92,7 @@ pnpm --filter admin add <package-name>
 
 ## 5. Coding Standards & Styling Conventions
 
+- **Enterprise UI Instructions:** Refer to and strictly enforce [`UI_GUIDELINES.md`](./UI_GUIDELINES.md) (or `ui.md`) for all frontend design, components, typography scales, 8-point spatial rhythm, 6 component states, and mobile ergonomics.
 - **Language:** TypeScript (Strict mode enabled, `isolatedModules: true`).
 - **Styling:** Tailwind CSS with utility classes; standard `postcss.config.js` using CommonJS (`module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } }`). Never use `.mjs` for PostCSS in this monorepo to avoid dev server stylesheet race conditions.
 - **Icons:** `lucide-react` (tree-shakeable named imports).
