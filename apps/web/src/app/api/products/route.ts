@@ -1,30 +1,35 @@
 import { NextResponse } from "next/server";
-import { MOCK_PRODUCTS } from "@/data/mockProducts";
+import { ProductService } from "@/services/server/product.service";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const category = searchParams.get("category");
-  const query = searchParams.get("q");
+  try {
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get("category") || undefined;
+    const query = searchParams.get("q") || undefined;
+    const minPrice = searchParams.get("minPrice")
+      ? Number(searchParams.get("minPrice"))
+      : undefined;
+    const maxPrice = searchParams.get("maxPrice")
+      ? Number(searchParams.get("maxPrice"))
+      : undefined;
 
-  let results = [...MOCK_PRODUCTS];
+    const { items, total } = await ProductService.getProducts({
+      category,
+      query,
+      minPrice,
+      maxPrice,
+    });
 
-  if (category && category !== "all") {
-    results = results.filter((p) => p.categorySlug === category);
-  }
-
-  if (query) {
-    const qLower = query.toLowerCase();
-    results = results.filter(
-      (p) =>
-        p.name.toLowerCase().includes(qLower) ||
-        p.description.toLowerCase().includes(qLower) ||
-        p.brand.toLowerCase().includes(qLower)
+    return NextResponse.json({
+      success: true,
+      count: total,
+      products: items,
+    });
+  } catch (error) {
+    console.error("Error in /api/products:", error);
+    return NextResponse.json(
+      { success: false, error: "Internal Server Error" },
+      { status: 500 }
     );
   }
-
-  return NextResponse.json({
-    success: true,
-    count: results.length,
-    products: results,
-  });
 }
