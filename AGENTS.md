@@ -6,6 +6,7 @@ This specification defines the exact mental models, architectural laws, security
 > **Enterprise UI Guidelines:** Read [`UI_GUIDELINES.md`](./UI_GUIDELINES.md) (or `ui.md`) for frontend design, 8-point spatial rhythm, 6 component states, and mobile ergonomics.
 > **Enterprise Security Manual:** Read [`SECURITY.md`](./SECURITY.md) for strict defensive engineering, zero-tampering payment laws, secrets hygiene, IDOR protection, and DPDP Act compliance.
 > **Recommendation & Matching Engine:** Read [`RECOMMENDATION_ALGORITHMS.md`](./RECOMMENDATION_ALGORITHMS.md) for customer-tailor match scores, fabric compatibility models, Bayesian ratings, and smart bundle affinity algorithms.
+> **AI Guardrails & Anti-Hallucination Protocol:** Read [`AI_GUARDRAILS.md`](./AI_GUARDRAILS.md) (or `guardrails.md`) for strict documentation-first coding, zero random libraries without permission, and self-correction rules.
 
 ---
 
