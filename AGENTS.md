@@ -2,6 +2,9 @@
 
 This specification defines the exact mental models, architectural laws, security boundaries, and operational protocols required when an AI agent (including Gemini) works on the **NovaMart Enterprise Platform**.
 
+> **Ground Business Reality & Domain Bible:** Read [`GROUND_REALITY.md`](./GROUND_REALITY.md) for deep field research on how Indian local tailors, customer psychology, reverse logistics, the 2-inch margin law, and unit economics operate on the ground.
+> **Enterprise UI Guidelines:** Read [`UI_GUIDELINES.md`](./UI_GUIDELINES.md) (or `ui.md`) for frontend design, 8-point spatial rhythm, 6 component states, and mobile ergonomics.
+
 ---
 
 ## 1. The Senior Developer Philosophy for AI Collaboration
