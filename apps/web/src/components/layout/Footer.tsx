@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, RefreshCw, Headphones, Zap, Terminal } from "lucide-react";
+import { ShieldCheck, RefreshCw, Headphones, Zap, CreditCard, Lock } from "lucide-react";
 
 export const Footer: React.FC = () => {
   return (
@@ -49,8 +49,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Links & Brand */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 py-12">
-          <div className="md:col-span-2 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 py-12">
+          <div className="space-y-4">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white font-bold text-base">
                 N
@@ -59,38 +59,29 @@ export const Footer: React.FC = () => {
                 Nova<span className="text-brand-400">Mart</span>
               </span>
             </div>
-            <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-              An enterprise-grade, high-concurrency modern e-commerce storefront architected for speed, reliability, and seamless shopping experiences.
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Your trusted destination for premium audio, personal computing, curated fashion, and modern lifestyle essentials.
             </p>
-            {/* Tech Stack Pills */}
+            {/* Accepted Payments */}
             <div className="pt-2">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">
-                Engineered With
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                <CreditCard className="w-3.5 h-3.5 text-slate-400" /> Secure Payments Accepted
               </span>
-              <div className="flex flex-wrap gap-2 text-[11px] font-mono">
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  Next.js 15
+              <div className="flex flex-wrap gap-2 text-[11px] font-medium text-slate-300">
+                <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
+                  UPI / QR
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  TypeScript
+                <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
+                  Visa & Mastercard
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  Tailwind CSS
+                <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
+                  RuPay
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  PostgreSQL
+                <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
+                  Net Banking
                 </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  MongoDB
-                </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  Redis
-                </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  Turborepo
-                </span>
-                <span className="px-2.5 py-1 rounded-md bg-slate-900 text-slate-300 border border-slate-800">
-                  Docker
+                <span className="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">
+                  Cash on Delivery
                 </span>
               </div>
             </div>
@@ -100,10 +91,10 @@ export const Footer: React.FC = () => {
             <h5 className="text-sm font-semibold text-white mb-4">Shop Categories</h5>
             <ul className="space-y-2.5 text-sm text-slate-400">
               <li className="hover:text-white transition-colors cursor-pointer">Consumer Electronics</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Premium Fashion</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Home & Living</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Premium Fashion & Apparel</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Home & Living Essentials</li>
               <li className="hover:text-white transition-colors cursor-pointer">Gaming & Tech Gear</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Audio & Acoustics</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Acoustics & Headphones</li>
             </ul>
           </div>
 
@@ -111,22 +102,27 @@ export const Footer: React.FC = () => {
             <h5 className="text-sm font-semibold text-white mb-4">Customer Care</h5>
             <ul className="space-y-2.5 text-sm text-slate-400">
               <li className="hover:text-white transition-colors cursor-pointer">Track Your Order</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Shipping & Delivery</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Returns & Exchanges</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Warranty Policy</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Privacy & Terms</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Shipping & Delivery Policy</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Returns & Instant Refunds</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Brand Warranty Information</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Terms of Service & Privacy</li>
             </ul>
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold text-white mb-4">Architecture Roadmap</h5>
-            <div className="p-3.5 rounded-lg bg-slate-900 border border-slate-800 text-xs space-y-2">
-              <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span> Phase 1: MVP Core UI
-              </div>
-              <div className="text-slate-400">Phase 2: PostgreSQL & Mongo DB</div>
-              <div className="text-slate-400">Phase 3: Auth & Microservices</div>
-              <div className="text-slate-400">Phase 4: Payment Gateways</div>
+            <h5 className="text-sm font-semibold text-white mb-3">Newsletter & Offers</h5>
+            <p className="text-xs text-slate-400 leading-relaxed mb-3">
+              Subscribe to receive weekly exclusive deals, early product drops, and festive discount coupons.
+            </p>
+            <div className="space-y-2">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-800 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-500 transition-colors"
+              />
+              <button className="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors shadow-sm">
+                Get Exclusive Deals
+              </button>
             </div>
           </div>
         </div>
@@ -134,9 +130,9 @@ export const Footer: React.FC = () => {
         {/* Copyright */}
         <div className="pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
           <p>© {new Date().getFullYear()} NovaMart Inc. All rights reserved.</p>
-          <div className="flex items-center gap-2 text-slate-400 font-mono">
-            <Terminal className="w-3.5 h-3.5 text-brand-400" />
-            <span>Monorepo powered by Turborepo & pnpm</span>
+          <div className="flex items-center gap-2 text-slate-400">
+            <Lock className="w-3.5 h-3.5 text-emerald-400" />
+            <span>256-bit SSL Encrypted Shopping</span>
           </div>
         </div>
       </div>

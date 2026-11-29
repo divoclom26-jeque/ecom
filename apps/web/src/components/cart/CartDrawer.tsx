@@ -101,7 +101,7 @@ export const CartDrawer: React.FC = () => {
               </div>
               <h3 className="text-xl font-extrabold text-slate-900">Order Placed Successfully!</h3>
               <p className="text-xs text-slate-600 max-w-xs leading-relaxed">
-                Thank you for your order! In Phase 4, this triggers Razorpay/Stripe webhooks and writes to our PostgreSQL order database.
+                Thank you for shopping with us! A confirmation email and tracking details have been sent. Your items will arrive within 2-3 business days.
               </p>
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-600 font-mono">
                 Order ID: #NM-{Math.floor(100000 + Math.random() * 900000)}

@@ -7,10 +7,10 @@ import {
   ArrowRight,
   Filter,
   CheckCircle2,
-  Cpu,
-  Database,
-  Layers,
-  Zap,
+  Truck,
+  ShieldCheck,
+  RefreshCw,
+  Lock,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -58,18 +58,18 @@ export default function HomePage() {
               <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-xs font-semibold text-brand-300">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Enterprise Monorepo Architecture Ready</span>
+                  <span>Curated Premium Tech & Lifestyle Collections</span>
                 </div>
 
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1] text-white">
-                  Next-Gen Shopping, <br />
+                  Elevate Your Lifestyle, <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-indigo-300 to-sky-300">
-                    Engineered for Scale.
+                    Delivered To Your Door.
                   </span>
                 </h1>
 
                 <p className="text-base sm:text-lg text-slate-300 max-w-xl font-normal leading-relaxed">
-                  Discover curated high-performance tech, apparel, and lifestyle essentials. Built on a modular Next.js 15, PostgreSQL, MongoDB, and Redis stack for hyper-scale performance.
+                  Explore an exclusive selection of studio acoustics, creator laptops, handcrafted apparel, and daily essentials with verified quality and lightning-fast delivery.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -91,37 +91,37 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Live Architecture Status Bar */}
+                {/* Customer Value Highlights */}
                 <div className="pt-6 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex items-center gap-2.5">
-                    <Cpu className="w-4 h-4 text-sky-400" />
+                    <Truck className="w-4 h-4 text-sky-400" />
                     <div>
-                      <p className="text-white font-bold">Next.js 15</p>
-                      <p className="text-[10px] text-slate-400">SSR & Server Components</p>
+                      <p className="text-white font-bold">Express Delivery</p>
+                      <p className="text-[10px] text-slate-400">Dispatch in 24 Hours</p>
                     </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex items-center gap-2.5">
-                    <Database className="w-4 h-4 text-indigo-400" />
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
                     <div>
-                      <p className="text-white font-bold">PostgreSQL</p>
-                      <p className="text-[10px] text-slate-400">ACID Relational Data</p>
+                      <p className="text-white font-bold">100% Authentic</p>
+                      <p className="text-[10px] text-slate-400">Direct Brand Warranty</p>
                     </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex items-center gap-2.5">
-                    <Layers className="w-4 h-4 text-emerald-400" />
+                    <RefreshCw className="w-4 h-4 text-amber-400" />
                     <div>
-                      <p className="text-white font-bold">MongoDB</p>
-                      <p className="text-[10px] text-slate-400">Flexible Catalog</p>
+                      <p className="text-white font-bold">7-Day Returns</p>
+                      <p className="text-[10px] text-slate-400">Easy & Instant Refund</p>
                     </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-800/40 border border-slate-700/60 flex items-center gap-2.5">
-                    <Zap className="w-4 h-4 text-amber-400" />
+                    <Lock className="w-4 h-4 text-indigo-400" />
                     <div>
-                      <p className="text-white font-bold">Redis Cache</p>
-                      <p className="text-[10px] text-slate-400">Low-latency Caching</p>
+                      <p className="text-white font-bold">Secure Payments</p>
+                      <p className="text-[10px] text-slate-400">256-Bit SSL Encrypted</p>
                     </div>
                   </div>
                 </div>

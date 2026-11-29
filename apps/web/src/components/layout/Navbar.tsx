@@ -64,8 +64,8 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 <span className="text-xl font-extrabold tracking-tight text-slate-900">
                   Nova<span className="text-brand-600">Mart</span>
                 </span>
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 -mt-1">
-                  Enterprise
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-brand-600 -mt-1">
+                  Online Store
                 </span>
               </div>
             </div>
@@ -98,7 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
             {/* Wishlist */}
             <button
               className="p-2 text-slate-600 hover:text-brand-600 rounded-full hover:bg-slate-100 transition-colors relative"
-              title="Wishlist (Coming in Phase 2)"
+              title="Wishlist"
             >
               <Heart className="w-5 h-5" />
             </button>

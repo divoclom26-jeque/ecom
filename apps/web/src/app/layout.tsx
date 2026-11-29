@@ -3,8 +3,8 @@ import "./globals.css";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 
 export const metadata: Metadata = {
-  title: "NovaMart Enterprise | High-Performance E-Commerce Platform",
-  description: "Next-generation large-scale e-commerce storefront powered by Next.js, PostgreSQL, MongoDB, and Redis.",
+  title: "NovaMart | Premium Online Shopping Destination",
+  description: "Discover curated high-performance electronics, fashion, and lifestyle essentials with fast shipping and 100% genuine products.",
 };
 
 export default function RootLayout({
