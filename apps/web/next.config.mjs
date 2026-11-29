@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@ecom/types"],
+  transpilePackages: ["@ecom/types", "@ecom/database"],
   images: {
     remotePatterns: [
       {
@@ -12,6 +12,10 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "plus.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
       },
     ],
   },
