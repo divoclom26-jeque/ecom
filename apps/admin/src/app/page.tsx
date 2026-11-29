@@ -7,20 +7,33 @@ import { MetricsCards } from "@/components/dashboard/MetricsCards";
 import { OrdersManagement } from "@/components/dashboard/OrdersManagement";
 import { InventoryManagement } from "@/components/dashboard/InventoryManagement";
 import { AnalyticsView } from "@/components/dashboard/AnalyticsView";
-import {
-  MOCK_DASHBOARD_METRICS,
-  MOCK_ADMIN_ORDERS,
-  MOCK_ADMIN_PRODUCTS,
-} from "@/data/mockAdminData";
-import { Order, OrderStatus, Product } from "@ecom/types";
-import { ArrowRight, Package, Users, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { DashboardMetric, Order, OrderStatus, Product } from "@ecom/types";
+import { ArrowRight, Package, Users, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("dashboard");
-  const [orders, setOrders] = useState<Order[]>(MOCK_ADMIN_ORDERS);
-  const [products, setProducts] = useState<Product[]>(MOCK_ADMIN_PRODUCTS);
+  const [metrics, setMetrics] = useState<DashboardMetric[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load all dashboard data from real PostgreSQL database
+  React.useEffect(() => {
+    setIsLoading(true);
+    fetch("/api/dashboard")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          if (Array.isArray(data.products)) setProducts(data.products);
+          if (Array.isArray(data.orders)) setOrders(data.orders);
+          if (Array.isArray(data.metrics)) setMetrics(data.metrics);
+        }
+      })
+      .catch((err) => console.error("Error loading database records:", err))
+      .finally(() => setIsLoading(false));
+  }, [refreshKey]);
 
   const pendingOrdersCount = orders.filter((o) => o.status === "pending" || o.status === "processing").length;
   const lowStockCount = products.filter((p) => p.stockCount <= 8).length;
@@ -98,7 +111,14 @@ export default function AdminPage() {
           {activeTab === "dashboard" && (
             <div className="space-y-6">
               {/* Top 4 Metrics */}
-              <MetricsCards metrics={MOCK_DASHBOARD_METRICS} />
+              {isLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="w-6 h-6 text-amber-600 animate-spin" />
+                  <span className="ml-2 text-sm text-slate-500">Loading live metrics...</span>
+                </div>
+              ) : (
+                <MetricsCards metrics={metrics} />
+              )}
 
               {/* Quick Actions & Low Stock Bar */}
               {lowStockCount > 0 && (
@@ -180,7 +200,7 @@ export default function AdminPage() {
               </div>
               <h3 className="text-base font-bold text-slate-900">Buyer Cohort Management</h3>
               <p className="text-xs text-slate-600 max-w-md mx-auto">
-                4,820 active registered customer profiles tracked. In Phase 3, full user auth and purchase histories connect here.
+                Active registered customer profiles tracked. Full buyer cohort analytics, purchase histories, and loyalty tier management coming soon.
               </p>
             </div>
           )}

@@ -172,6 +172,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@ecom/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@ecom/types':
         specifier: workspace:*
         version: link:../../packages/types

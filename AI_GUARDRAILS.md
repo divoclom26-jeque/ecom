@@ -87,7 +87,25 @@ Before even asking the user to install a new package, you must test:
 
 ---
 
-## 4. The Plan-Act-Verify-Commit Discipline
+## 4. The Absolute Ban on Hardcoded Mock Data & Mandatory Real Database Persistence
+
+Amateur AI code generation frequently takes shortcuts by inserting hardcoded arrays, inline mock objects, and fake constants instead of integrating with the database. **This is permanently banned in NovaMart.**
+
+### Strict Non-Negotiable Rules:
+1. **Zero In-Memory Mock Arrays:**
+   - NEVER create or export mock arrays (`const MOCK_... = []`) in components, services, or data files.
+   - NEVER hardcode inline product cards, tailor reviews, bundle combinations, or capacity meters in UI files.
+2. **Mandatory Real Database Persistence:**
+   - Every entity (Products, Tailors, Services, Orders, Categories, Measurements, Bundles) MUST have a Prisma model in `packages/database/prisma/schema.prisma`.
+   - All backend services must query the PostgreSQL database (`prisma.<entity>.findMany(...)`) or MongoDB.
+   - Frontend components must fetch data from typed API routes or server actions connected to the Service Layer.
+3. **Database Seeding Over Code Hardcoding:**
+   - If initial, demo, or testing data is required, it must be authored in `packages/database/prisma/seed.ts` and seeded into PostgreSQL via `pnpm db:seed`.
+   - The application runtime MUST query the database, never local static JSON/TS arrays.
+
+---
+
+## 5. The Plan-Act-Verify-Commit Discipline
 
 Every single modification must follow this rigorous 4-step loop:
 
@@ -116,7 +134,7 @@ flowchart LR
 
 ---
 
-## 5. Technology Document Quick-References for NovaMart
+## 6. Technology Document Quick-References for NovaMart
 
 When working on these specific subsystems, follow these verified rules:
 
@@ -130,10 +148,10 @@ When working on these specific subsystems, follow these verified rules:
 
 ---
 
-## 6. The AI Self-Correction Oath
+## 7. The AI Self-Correction Oath
 
 Before submitting any code output, the AI must silently affirm:
-> *"I did not guess any database fields. I did not invent any props or functions. I verified the types in `@ecom/types`. I did not install any unapproved libraries. I verified that the code compiles cleanly with `pnpm build`."*
+> *"I did not hardcode any mock arrays or fake constants. I persisted and read all entities from the real database. I did not guess any database fields. I did not invent any props or functions. I verified the types in `@ecom/types`. I did not install any unapproved libraries. I verified that the code compiles cleanly with `pnpm build`."*
 
 ---
 *This document is the absolute law of engineering discipline for AI agents working on NovaMart.*

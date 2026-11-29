@@ -1,5 +1,5 @@
 import { TailorProfile, StitchingServiceItem, TailorSpecialization } from "@ecom/types";
-import { MOCK_TAILORS, MOCK_STITCHING_SERVICES } from "@/data/mockTailors";
+import { prisma } from "@ecom/database";
 
 export interface TailorFilterOptions {
   city?: string;
@@ -9,62 +9,153 @@ export interface TailorFilterOptions {
 
 export class TailorService {
   /**
-   * Fetch tailors with optional filtering by city, specialization, or search query
+   * Fetch tailors directly from PostgreSQL database with optional filtering
    */
   static async getTailors(filters: TailorFilterOptions = {}): Promise<{
     items: TailorProfile[];
     total: number;
   }> {
-    let list = [...MOCK_TAILORS];
+    const where: any = {};
 
     if (filters.city && filters.city !== "all") {
-      list = list.filter((t) => t.city.toLowerCase() === filters.city!.toLowerCase());
+      where.city = { equals: filters.city, mode: "insensitive" };
     }
 
     if (filters.specialization && filters.specialization !== "all") {
-      list = list.filter((t) =>
-        t.specializations.includes(filters.specialization as TailorSpecialization)
-      );
+      where.specializations = { has: filters.specialization };
     }
 
     if (filters.query) {
-      const q = filters.query.toLowerCase().trim();
-      list = list.filter(
-        (t) =>
-          t.name.toLowerCase().includes(q) ||
-          t.masterTailorName.toLowerCase().includes(q) ||
-          t.locality.toLowerCase().includes(q) ||
-          t.city.toLowerCase().includes(q)
-      );
+      const q = filters.query.trim();
+      where.OR = [
+        { name: { contains: q, mode: "insensitive" } },
+        { masterTailorName: { contains: q, mode: "insensitive" } },
+        { locality: { contains: q, mode: "insensitive" } },
+        { city: { contains: q, mode: "insensitive" } },
+      ];
     }
 
-    return { items: list, total: list.length };
+    const [rawList, total] = await Promise.all([
+      prisma.tailorProfile.findMany({
+        where,
+        orderBy: { rating: "desc" },
+      }),
+      prisma.tailorProfile.count({ where }),
+    ]);
+
+    const items: TailorProfile[] = rawList.map((t) => ({
+      id: t.id,
+      name: t.name,
+      masterTailorName: t.masterTailorName,
+      slug: t.slug,
+      phone: t.phone,
+      city: t.city,
+      locality: t.locality,
+      state: t.state,
+      experienceYears: t.experienceYears,
+      specializations: t.specializations as TailorSpecialization[],
+      rating: t.rating,
+      reviewCount: t.reviewCount,
+      completedStitches: t.completedStitches,
+      turnaroundDays: t.turnaroundDays,
+      startingPrice: t.startingPrice,
+      avatar: t.avatar,
+      shopImages: t.shopImages,
+      isVerified: t.isVerified,
+      providesHomeVisit: t.providesHomeVisit,
+      sampleGarmentPickupSupported: t.sampleGarmentPickupSupported,
+      bio: t.bio,
+    }));
+
+    return { items, total };
   }
 
   /**
-   * Fetch a tailor profile by unique slug
+   * Fetch a tailor profile by unique slug from database
    */
   static async getTailorBySlug(slug: string): Promise<TailorProfile | null> {
-    const tailor = MOCK_TAILORS.find((t) => t.slug === slug);
-    return tailor || null;
+    const t = await prisma.tailorProfile.findUnique({ where: { slug } });
+    if (!t) return null;
+    return {
+      id: t.id,
+      name: t.name,
+      masterTailorName: t.masterTailorName,
+      slug: t.slug,
+      phone: t.phone,
+      city: t.city,
+      locality: t.locality,
+      state: t.state,
+      experienceYears: t.experienceYears,
+      specializations: t.specializations as TailorSpecialization[],
+      rating: t.rating,
+      reviewCount: t.reviewCount,
+      completedStitches: t.completedStitches,
+      turnaroundDays: t.turnaroundDays,
+      startingPrice: t.startingPrice,
+      avatar: t.avatar,
+      shopImages: t.shopImages,
+      isVerified: t.isVerified,
+      providesHomeVisit: t.providesHomeVisit,
+      sampleGarmentPickupSupported: t.sampleGarmentPickupSupported,
+      bio: t.bio,
+    };
   }
 
   /**
-   * Fetch custom stitching services offered by tailor
+   * Fetch custom stitching services from database
    */
   static async getStitchingServices(tailorId?: string): Promise<StitchingServiceItem[]> {
+    const where: any = {};
     if (tailorId) {
-      return MOCK_STITCHING_SERVICES.filter((s) => s.tailorId === tailorId);
+      where.tailorId = tailorId;
     }
-    return MOCK_STITCHING_SERVICES;
+    const rawServices = await prisma.stitchingService.findMany({
+      where,
+      orderBy: { rating: "desc" },
+    });
+
+    return rawServices.map((s) => ({
+      id: s.id,
+      tailorId: s.tailorId,
+      name: s.name,
+      garmentType: s.garmentType as any,
+      basePrice: s.basePrice,
+      turnaroundDays: s.turnaroundDays,
+      description: s.description,
+      includesLining: s.includesLining,
+      liningIncludedPrice: s.liningIncludedPrice,
+      neckOptions: s.neckOptions,
+      sleeveOptions: s.sleeveOptions,
+      bottomOptions: s.bottomOptions,
+      image: s.imageUrl || "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80",
+      rating: s.rating,
+      reviewCount: s.reviewCount,
+    }));
   }
 
   /**
-   * Get single stitching service by ID
+   * Get single stitching service by ID from database
    */
   static async getServiceById(serviceId: string): Promise<StitchingServiceItem | null> {
-    const item = MOCK_STITCHING_SERVICES.find((s) => s.id === serviceId);
-    return item || null;
+    const s = await prisma.stitchingService.findUnique({ where: { id: serviceId } });
+    if (!s) return null;
+    return {
+      id: s.id,
+      tailorId: s.tailorId,
+      name: s.name,
+      garmentType: s.garmentType as any,
+      basePrice: s.basePrice,
+      turnaroundDays: s.turnaroundDays,
+      description: s.description,
+      includesLining: s.includesLining,
+      liningIncludedPrice: s.liningIncludedPrice,
+      neckOptions: s.neckOptions,
+      sleeveOptions: s.sleeveOptions,
+      bottomOptions: s.bottomOptions,
+      image: s.imageUrl || "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=600&q=80",
+      rating: s.rating,
+      reviewCount: s.reviewCount,
+    };
   }
 
   /**
@@ -73,26 +164,35 @@ export class TailorService {
   static calculateStitchingBill(options: {
     basePrice: number;
     withLining: boolean;
-    liningPrice: number;
-    pickupSampleGarment: boolean;
-  }): {
-    stitchingSubtotal: number;
     liningCost: number;
-    pickupDeliveryCost: number;
-    grandTotal: number;
+    isExpress?: boolean;
+    hasHomeVisit?: boolean;
+  }): {
+    stitchingBase: number;
+    liningCost: number;
+    expressSurcharge: number;
+    homeVisitFee: number;
+    subtotal: number;
+    gstAmount: number;
+    totalAmount: number;
   } {
-    const stitchingSubtotal = options.basePrice;
-    const liningCost = options.withLining ? options.liningPrice : 0;
-    // 2-way pickup/delivery: Free for orders >= 999, else ₹99
-    const totalWithoutShipping = stitchingSubtotal + liningCost;
-    const pickupDeliveryCost = totalWithoutShipping >= 999 ? 0 : 99;
-    const grandTotal = totalWithoutShipping + pickupDeliveryCost;
+    const stitchingBase = options.basePrice;
+    const liningCost = options.withLining ? options.liningCost : 0;
+    const expressSurcharge = options.isExpress ? 250 : 0;
+    const homeVisitFee = options.hasHomeVisit ? 150 : 0;
+
+    const subtotal = stitchingBase + liningCost + expressSurcharge + homeVisitFee;
+    const gstAmount = Math.round(subtotal * 0.05); // 5% GST on custom tailoring services
+    const totalAmount = subtotal + gstAmount;
 
     return {
-      stitchingSubtotal,
+      stitchingBase,
       liningCost,
-      pickupDeliveryCost,
-      grandTotal,
+      expressSurcharge,
+      homeVisitFee,
+      subtotal,
+      gstAmount,
+      totalAmount,
     };
   }
 }

@@ -14,20 +14,21 @@ enum UserRole {
 }
 
 model User {
-  id            String    @id @default(uuid())
-  email         String    @unique
-  name          String
-  avatar        String?
-  role          UserRole  @default(CUSTOMER)
-  phone         String?
-  isVerified    Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  lastLoginAt   DateTime?
+  id                  String               @id @default(uuid())
+  email               String               @unique
+  name                String
+  avatar              String?
+  role                UserRole             @default(CUSTOMER)
+  phone               String?
+  isVerified          Boolean              @default(true)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  lastLoginAt         DateTime?
 
-  accounts      Account[]
-  sessions      Session[]
-  orders        Order[]
+  accounts            Account[]
+  sessions            Session[]
+  orders              Order[]
+  measurementProfiles MeasurementProfile[]
 
   @@index([email])
   @@map("users")
@@ -70,24 +71,214 @@ model Session {
   @@map("sessions")
 }
 
+model Category {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  image       String
+  icon        String?
+  itemCount   Int       @default(0) @map("item_count")
+  isFeatured  Boolean   @default(false) @map("is_featured")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  products    Product[]
+
+  @@map("categories")
+}
+
+model TailorProfile {
+  id                           String             @id @default(uuid())
+  name                         String
+  masterTailorName             String             @map("master_tailor_name")
+  slug                         String             @unique
+  phone                        String
+  city                         String
+  locality                     String
+  state                        String
+  experienceYears              Int                @map("experience_years")
+  specializations              String[]
+  rating                       Float              @default(5.0)
+  reviewCount                  Int                @default(0) @map("review_count")
+  completedStitches            Int                @default(0) @map("completed_stitches")
+  turnaroundDays               Int                @map("turnaround_days")
+  startingPrice                Float              @map("starting_price")
+  avatar                       String
+  shopImages                   String[]           @map("shop_images")
+  isVerified                   Boolean            @default(true) @map("is_verified")
+  providesHomeVisit            Boolean            @default(false) @map("provides_home_visit")
+  sampleGarmentPickupSupported Boolean            @default(true) @map("sample_garment_pickup_supported")
+  bio                          String             @db.Text
+  dailyCapacity                Int                @default(4) @map("daily_capacity")
+  bookedSlotsToday             Int                @default(0) @map("booked_slots_today")
+  createdAt                    DateTime           @default(now()) @map("created_at")
+  updatedAt                    DateTime           @updatedAt @map("updated_at")
+
+  services                     StitchingService[]
+  products                     Product[]
+
+  @@index([city])
+  @@index([slug])
+  @@map("tailor_profiles")
+}
+
+model StitchingService {
+  id                  String        @id @default(uuid())
+  tailorId            String        @map("tailor_id")
+  name                String
+  garmentType         String        @map("garment_type")
+  basePrice           Float         @map("base_price")
+  turnaroundDays      Int           @map("turnaround_days")
+  description         String        @db.Text
+  includesLining      Boolean       @default(true) @map("includes_lining")
+  liningIncludedPrice Float         @map("lining_included_price")
+  neckOptions         String[]      @map("neck_options")
+  sleeveOptions       String[]      @map("sleeve_options")
+  bottomOptions       String[]      @map("bottom_options")
+  imageUrl            String?       @map("image_url")
+  rating              Float         @default(5.0)
+  reviewCount         Int           @default(0) @map("review_count")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  tailor              TailorProfile @relation(fields: [tailorId], references: [id], onDelete: Cascade)
+
+  @@index([tailorId])
+  @@index([garmentType])
+  @@map("stitching_services")
+}
+
+model Product {
+  id                 String         @id @default(uuid())
+  name               String
+  slug               String         @unique
+  description        String         @db.Text
+  shortDescription   String?        @map("short_description")
+  price              Float
+  originalPrice      Float?         @map("original_price")
+  discountPercentage Int?           @map("discount_percentage")
+  currency           String         @default("INR")
+  rating             Float          @default(5.0)
+  reviewCount        Int            @default(0) @map("review_count")
+  images             String[]
+  thumbnail          String
+  categorySlug       String         @map("category_slug")
+  categoryId         String?        @map("category_id")
+  tags               String[]
+  inStock            Boolean        @default(true) @map("in_stock")
+  stockCount         Int            @default(10) @map("stock_count")
+  isFeatured         Boolean        @default(false) @map("is_featured")
+  isBestSeller       Boolean        @default(false) @map("is_best_seller")
+  isNewArrival       Boolean        @default(false) @map("is_new_arrival")
+  brand              String
+  sku                String         @unique
+  material           String?
+  origin             String?
+  tailorId           String?        @map("tailor_id")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  category           Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tailor             TailorProfile? @relation(fields: [tailorId], references: [id], onDelete: SetNull)
+  orderItems         OrderItem[]
+
+  @@index([categorySlug])
+  @@index([slug])
+  @@map("products")
+}
+
+model MeasurementProfile {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  profileName  String   @map("profile_name")
+  garmentType  String   @map("garment_type")
+  method       String   @default("sample_garment")
+  bust         Float?
+  waist        Float?
+  hip          Float?
+  length       Float?
+  shoulder     Float?
+  armhole      Float?
+  sleeveLength Float?   @map("sleeve_length")
+  neckDepth    Float?   @map("neck_depth")
+  notes        String?  @db.Text
+  isDefault    Boolean  @default(false) @map("is_default")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("measurement_profiles")
+}
+
+model SmartBundle {
+  id                String   @id @default(uuid())
+  badge             String
+  title             String
+  fabricName        String   @map("fabric_name")
+  fabricImage       String   @map("fabric_image")
+  fabricPrice       Float    @map("fabric_price")
+  liningName        String   @map("lining_name")
+  liningImage       String   @map("lining_image")
+  liningPrice       Float    @map("lining_price")
+  tailorName        String   @map("tailor_name")
+  tailorAvatar      String   @map("tailor_avatar")
+  stitchingTitle    String   @map("stitching_title")
+  stitchingPrice    Float    @map("stitching_price")
+  totalRegularPrice Float    @map("total_regular_price")
+  bundlePrice       Float    @map("bundle_price")
+  savings           Float
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("smart_bundles")
+}
+
 model Order {
-  id            String   @id @default(uuid())
-  orderNumber   String   @unique @map("order_number")
-  userId        String   @map("user_id")
-  customerName  String   @map("customer_name")
-  customerEmail String   @map("customer_email")
+  id            String      @id @default(uuid())
+  orderNumber   String      @unique @map("order_number")
+  userId        String      @map("user_id")
+  customerName  String      @map("customer_name")
+  customerEmail String      @map("customer_email")
   subtotal      Float
   tax           Float
   shipping      Float
-  totalAmount   Float    @map("total_amount")
-  status        String   @default("pending")
-  paymentStatus String   @default("pending") @map("payment_status")
-  paymentMethod String   @map("payment_method")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  totalAmount   Float       @map("total_amount")
+  status        String      @default("pending")
+  paymentStatus String      @default("pending") @map("payment_status")
+  paymentMethod String      @map("payment_method")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
 
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items         OrderItem[]
 
   @@index([userId])
   @@map("orders")
+}
+
+model OrderItem {
+  id                 String   @id @default(uuid())
+  orderId            String   @map("order_id")
+  productId          String   @map("product_id")
+  productName        String   @map("product_name")
+  price              Float
+  quantity           Int
+  hasCustomTailoring Boolean  @default(false) @map("has_custom_tailoring")
+  tailorName         String?  @map("tailor_name")
+  measurementMethod  String?  @map("measurement_method")
+  neckStyle          String?  @map("neck_style")
+  sleeveStyle        String?  @map("sleeve_style")
+  liningOption       String?  @map("lining_option")
+  referencePhotoUrl  String?  @map("reference_photo_url")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("order_items")
 }

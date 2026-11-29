@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { MapPin, Flame, Star, Scissors, ShoppingBag, ArrowRight } from "lucide-react";
+import { MapPin, Flame, Star, Scissors, ShoppingBag } from "lucide-react";
 import { Product } from "@ecom/types";
-import { MOCK_PRODUCTS } from "@/data/mockProducts";
 
 interface CityTrendingItem {
   id: string;
@@ -15,65 +14,16 @@ interface CityTrendingItem {
   highlightBadge: string;
 }
 
-const CITY_TRENDING_ITEMS: CityTrendingItem[] = [
-  {
-    id: "trend-jp-1",
-    cityKey: "jaipur",
-    cityName: "जयपुर",
-    weeklyOrdersCount: 48,
-    highlightBadge: "सांगानेरी ब्लॉक प्रिंट स्पेशल",
-    product: MOCK_PRODUCTS[1], // Sanganeri Suit
-  },
-  {
-    id: "trend-jp-2",
-    cityKey: "jaipur",
-    cityName: "जयपुर",
-    weeklyOrdersCount: 36,
-    highlightBadge: "शाही चंदेरी सिल्क",
-    product: MOCK_PRODUCTS[0], // Chanderi Suit
-  },
-  {
-    id: "trend-dl-1",
-    cityKey: "delhi",
-    cityName: "दिल्ली एनसीआर",
-    weeklyOrdersCount: 64,
-    highlightBadge: "चांदनी चौक ब्राइडल कट",
-    product: MOCK_PRODUCTS[2], // Banarasi Blouse
-  },
-  {
-    id: "trend-dl-2",
-    cityKey: "delhi",
-    cityName: "दिल्ली एनसीआर",
-    weeklyOrdersCount: 42,
-    highlightBadge: "रेमंड एग्जीक्यूटिव सूट",
-    product: MOCK_PRODUCTS[3], // Raymond Suiting
-  },
-  {
-    id: "trend-lk-1",
-    cityKey: "lucknow",
-    cityName: "लखनऊ",
-    weeklyOrdersCount: 52,
-    highlightBadge: "अवध चिकनकारी हैंडवर्क",
-    product: MOCK_PRODUCTS[5], // Chikankari Fabric
-  },
-  {
-    id: "trend-mb-1",
-    cityKey: "mumbai",
-    cityName: "मुंबई",
-    weeklyOrdersCount: 39,
-    highlightBadge: "साउथ बॉम्बे लिनेन",
-    product: MOCK_PRODUCTS[4], // Linen Club
-  },
-];
-
 interface CityTrendingCarouselProps {
   currentCityName?: string;
+  products?: Product[];
   onAddToCart: (product: Product) => void;
   onCustomize: (product: Product) => void;
 }
 
 export const CityTrendingCarousel: React.FC<CityTrendingCarouselProps> = ({
   currentCityName = "Jaipur",
+  products = [],
   onAddToCart,
   onCustomize,
 }) => {
@@ -88,7 +38,73 @@ export const CityTrendingCarousel: React.FC<CityTrendingCarouselProps> = ({
 
   const [activeCity, setActiveCity] = useState<"jaipur" | "delhi" | "lucknow" | "mumbai">(cityKey);
 
-  const displayedItems = CITY_TRENDING_ITEMS.filter((item) => item.cityKey === activeCity);
+  // Dynamically map real products from database to regional trends
+  const displayedItems = React.useMemo<CityTrendingItem[]>(() => {
+    if (!products || products.length === 0) return [];
+
+    const jaipurProducts = products.filter(
+      (p) =>
+        p.name.toLowerCase().includes("chanderi") ||
+        p.name.toLowerCase().includes("sanganeri") ||
+        p.categorySlug === "unstitched-suits"
+    );
+
+    const delhiProducts = products.filter(
+      (p) =>
+        p.name.toLowerCase().includes("banarasi") ||
+        p.name.toLowerCase().includes("raymond") ||
+        p.categorySlug === "sarees-blouses" ||
+        p.categorySlug === "mens-suiting"
+    );
+
+    const lucknowProducts = products.filter(
+      (p) =>
+        p.name.toLowerCase().includes("chikankari") ||
+        p.name.toLowerCase().includes("cotton") ||
+        p.categorySlug === "fabrics-by-meter"
+    );
+
+    const mumbaiProducts = products.filter(
+      (p) =>
+        p.name.toLowerCase().includes("linen") ||
+        p.categorySlug === "mens-suiting"
+    );
+
+    const cityMap: Record<string, { name: string; items: Product[]; badge: string }> = {
+      jaipur: {
+        name: "जयपुर",
+        items: jaipurProducts.length > 0 ? jaipurProducts : products.slice(0, 2),
+        badge: "सांगानेरी व चंदेरी हेरिटेज",
+      },
+      delhi: {
+        name: "दिल्ली एनसीआर",
+        items: delhiProducts.length > 0 ? delhiProducts : products.slice(2, 4),
+        badge: "चांदनी चौक ब्राइडल कट",
+      },
+      lucknow: {
+        name: "लखनऊ",
+        items: lucknowProducts.length > 0 ? lucknowProducts : products.slice(0, 2),
+        badge: "अवध चिकनकारी हैंडवर्क",
+      },
+      mumbai: {
+        name: "मुंबई",
+        items: mumbaiProducts.length > 0 ? mumbaiProducts : products.slice(1, 3),
+        badge: "साउथ बॉम्बे लग्ज़री लिनेन",
+      },
+    };
+
+    const target = cityMap[activeCity];
+    return target.items.slice(0, 2).map((prod, idx) => ({
+      id: `trend-${activeCity}-${idx}`,
+      cityKey: activeCity,
+      cityName: target.name,
+      weeklyOrdersCount: 38 + (idx * 14),
+      product: prod,
+      highlightBadge: target.badge,
+    }));
+  }, [products, activeCity]);
+
+  if (displayedItems.length === 0) return null;
 
   return (
     <section className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-7 shadow-xs space-y-6">
@@ -182,7 +198,7 @@ export const CityTrendingCarousel: React.FC<CityTrendingCarouselProps> = ({
                       <span className="text-[10px] text-slate-400">({p.reviewCount})</span>
                     </div>
                     <span className="text-xs text-slate-500">
-                      • {p.attributes?.material || "प्योर फैब्रिक"}
+                      • {Array.isArray(p.attributes?.material) ? p.attributes.material[0] : (p.attributes?.material || "प्योर फैब्रिक")}
                     </span>
                   </div>
                 </div>

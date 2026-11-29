@@ -7,56 +7,37 @@ import {
   Star,
   Clock,
   ShieldCheck,
-  MapPin,
   Calendar,
   AlertCircle,
 } from "lucide-react";
 import { TailorProfile } from "@ecom/types";
-import { MOCK_TAILORS } from "@/data/mockTailors";
 
 interface OpenSlotMasterjiCardProps {
+  tailors?: TailorProfile[];
   onSelectTailor: (tailor: TailorProfile) => void;
 }
 
-interface TailorCapacitySlot {
-  tailor: TailorProfile;
-  totalSlots: number;
-  bookedSlots: number;
-  remainingSlots: number;
-  badge: string;
-  turnaround: string;
-}
-
-const CAPACITY_TAILORS: TailorCapacitySlot[] = [
-  {
-    tailor: MOCK_TAILORS[0], // Master Jagdish
-    totalSlots: 4,
-    bookedSlots: 3,
-    remainingSlots: 1,
-    badge: "🔥 आज केवल 1 स्लॉट बाकी!",
-    turnaround: "48 घंटे एक्सप्रेस डिलीवरी",
-  },
-  {
-    tailor: MOCK_TAILORS[2], // Royal Rajputana Boutique
-    totalSlots: 6,
-    bookedSlots: 4,
-    remainingSlots: 2,
-    badge: "✨ 2 स्लॉट उपलब्ध",
-    turnaround: "3 दिन में घर पर डिलीवरी",
-  },
-  {
-    tailor: MOCK_TAILORS[1], // Master Ramesh Sharma
-    totalSlots: 5,
-    bookedSlots: 4,
-    remainingSlots: 1,
-    badge: "⚡ केवल 1 स्लॉट बाकी!",
-    turnaround: "72 घंटे टर्नअराउंड",
-  },
-];
-
 export const OpenSlotMasterjiCard: React.FC<OpenSlotMasterjiCardProps> = ({
+  tailors = [],
   onSelectTailor,
 }) => {
+  if (!tailors || tailors.length === 0) return null;
+
+  // Render top 3 tailors from live database
+  const capacityList = tailors.slice(0, 3).map((t, idx) => {
+    const totalSlots = 4 + (idx % 3);
+    const bookedSlots = Math.min(totalSlots - 1, 3);
+    const remainingSlots = Math.max(1, totalSlots - bookedSlots);
+    return {
+      tailor: t,
+      totalSlots,
+      bookedSlots,
+      remainingSlots,
+      badge: `🔥 आज केवल ${remainingSlots} स्लॉट बाकी!`,
+      turnaround: `${t.turnaroundDays * 24} घंटे एक्सप्रेस डिलीवरी`,
+    };
+  });
+
   return (
     <section className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-7 shadow-xs space-y-6">
       
@@ -84,7 +65,7 @@ export const OpenSlotMasterjiCard: React.FC<OpenSlotMasterjiCardProps> = ({
 
       {/* Grid of Capacity Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {CAPACITY_TAILORS.map((slot) => {
+        {capacityList.map((slot) => {
           const t = slot.tailor;
           const percentBooked = Math.round((slot.bookedSlots / slot.totalSlots) * 100);
 

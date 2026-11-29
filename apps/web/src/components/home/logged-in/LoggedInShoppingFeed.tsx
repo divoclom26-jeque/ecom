@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { AuthUser } from "@/services/client/auth.client";
 import { Product, TailorProfile, StitchingServiceItem } from "@ecom/types";
-import { MOCK_PRODUCTS } from "@/data/mockProducts";
-import { MOCK_TAILORS, MOCK_STITCHING_SERVICES } from "@/data/mockTailors";
+import { ProductClient } from "@/services/client/product.client";
+import { TailorClient } from "@/services/client/tailor.client";
 import { MemberDopamineHeader } from "./MemberDopamineHeader";
 import { ResumeSmartPill } from "./ResumeSmartPill";
 import { LiveAtelierTicker } from "./LiveAtelierTicker";
@@ -27,7 +27,6 @@ import {
   RotateCcw,
   Sparkles,
   Heart,
-  Eye,
 } from "lucide-react";
 
 interface LoggedInShoppingFeedProps {
@@ -51,6 +50,11 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
   onBookTailor,
   onOpenTailorService,
 }) => {
+  const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [dbTailors, setDbTailors] = useState<TailorProfile[]>([]);
+  const [dbServices, setDbServices] = useState<StitchingServiceItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
   const [filters, setFilters] = useState<CatalogFilterState>({
     ...DEFAULT_FILTER_STATE,
     category: activeCategory !== "all" ? activeCategory : "all",
@@ -61,8 +65,33 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
 
+  // Fetch real database records on mount
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([
+      ProductClient.getProducts(),
+      TailorClient.getTailors(),
+    ])
+      .then(([products, tailorData]) => {
+        if (isMounted) {
+          setDbProducts(products);
+          setDbTailors(tailorData.tailors);
+          setDbServices(tailorData.services);
+          setIsLoading(false);
+        }
+      })
+      .catch((err) => {
+        console.error("Error loading database records:", err);
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // Sync category when parent ribbon updates
-  React.useEffect(() => {
+  useEffect(() => {
     if (activeCategory) {
       setFilters((prev) => ({ ...prev, category: activeCategory }));
     }
@@ -85,9 +114,9 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
     return Array.isArray(mat) ? mat.join(" ") : mat;
   };
 
-  // Filter & Sort Logic
+  // Filter & Sort Logic against Live Database Records
   const filteredProducts = useMemo(() => {
-    let result = [...MOCK_PRODUCTS];
+    let result = [...dbProducts];
 
     // Search Query
     if (searchQuery.trim()) {
@@ -108,10 +137,10 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
           return p.categorySlug === "suit" || p.categorySlug === "unstitched-suits";
         }
         if (filters.category === "sarees-blouses") {
-          return p.categorySlug === "blouse" || p.categorySlug === "saree";
+          return p.categorySlug === "blouse" || p.categorySlug === "saree" || p.categorySlug === "sarees-blouses";
         }
         if (filters.category === "mens-suiting") {
-          return p.categorySlug === "men" || p.categorySlug === "suiting";
+          return p.categorySlug === "men" || p.categorySlug === "suiting" || p.categorySlug === "mens-suiting";
         }
         if (filters.category === "fabrics-by-meter") {
           return p.categorySlug === "fabric" || p.categorySlug === "fabrics-by-meter";
@@ -157,7 +186,7 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
       result = result.filter((p) => p.rating >= filters.minRating);
     }
 
-    // City Relevance (mock tag)
+    // City Relevance
     if (filters.selectedCity !== "all") {
       result = result.filter((p) => {
         const text = (p.name + " " + p.description).toLowerCase();
@@ -179,7 +208,7 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
     });
 
     return result;
-  }, [filters, sortBy, searchQuery]);
+  }, [dbProducts, filters, sortBy, searchQuery]);
 
   // Count active filters
   const activeFilterCount =
@@ -207,26 +236,26 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
         {/* 2. Incomplete Journey Resume Pill */}
         <ResumeSmartPill
           onResumeClick={() => {
-            const blouseService =
-              MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "blouse") ||
-              MOCK_STITCHING_SERVICES[0];
-            onOpenTailorService(blouseService, "Royal Rajputana Boutique");
+            const defaultService = dbServices[0];
+            if (defaultService) {
+              onOpenTailorService(defaultService, "Royal Rajputana Boutique");
+            }
           }}
         />
 
-        {/* 3. Recommendation Module 1: Frequently Stitched Together Bundles */}
+        {/* 3. Recommendation Module 1: Smart Bundles from Live Database */}
         <SmartBundleCarousel
           onAddBundleToCart={(bundle: TailoringBundle) => {
             const matchingProduct =
-              MOCK_PRODUCTS.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
-              MOCK_PRODUCTS[0];
-            onAddToCart(matchingProduct);
+              dbProducts.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
+              dbProducts[0];
+            if (matchingProduct) onAddToCart(matchingProduct);
           }}
           onCustomizeBundle={(bundle: TailoringBundle) => {
             const matchingProduct =
-              MOCK_PRODUCTS.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
-              MOCK_PRODUCTS[0];
-            onCustomizeFabric(matchingProduct);
+              dbProducts.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
+              dbProducts[0];
+            if (matchingProduct) onCustomizeFabric(matchingProduct);
           }}
         />
 
@@ -286,8 +315,15 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
                 onResetAll={resetAllFilters}
               />
 
-              {/* Empty State */}
-              {filteredProducts.length === 0 ? (
+              {/* Shimmer Skeleton during Database Load */}
+              {isLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 animate-pulse">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="h-80 bg-stone-100 rounded-2xl" />
+                  ))}
+                </div>
+              ) : filteredProducts.length === 0 ? (
+                /* Empty State */
                 <div className="bg-white border border-stone-200 rounded-3xl p-12 text-center space-y-4 shadow-xs">
                   <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
                     <Sparkles className="w-8 h-8" />
@@ -443,15 +479,19 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
 
         </div>
 
-        {/* 6. Recommendation Module 2: Trending in your City */}
+        {/* 6. Recommendation Module 2: Trending in your City with Real Database Products */}
         <CityTrendingCarousel
           currentCityName={filters.selectedCity !== "all" ? filters.selectedCity : "Jaipur"}
+          products={dbProducts}
           onAddToCart={onAddToCart}
           onCustomize={onCustomizeFabric}
         />
 
-        {/* 7. Recommendation Module 3: Masterjis Open Capacity Slots */}
-        <OpenSlotMasterjiCard onSelectTailor={onBookTailor} />
+        {/* 7. Recommendation Module 3: Masterjis Open Capacity Slots with Real Tailors */}
+        <OpenSlotMasterjiCard
+          tailors={dbTailors}
+          onSelectTailor={onBookTailor}
+        />
 
       </div>
     </div>

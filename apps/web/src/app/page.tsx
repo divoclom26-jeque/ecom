@@ -21,14 +21,16 @@ import { PopularCategories } from "@/components/home/PopularCategories";
 import { FitGuaranteeBanner } from "@/components/home/FitGuaranteeBanner";
 import { TailorPartnerBanner } from "@/components/home/TailorPartnerBanner";
 import { LoggedInShoppingFeed } from "@/components/home/logged-in/LoggedInShoppingFeed";
-import { MOCK_TAILORS, MOCK_STITCHING_SERVICES } from "@/data/mockTailors";
 import { TailorProfile, StitchingServiceItem, Product } from "@ecom/types";
 import { AuthClient, AuthUser } from "@/services/client/auth.client";
+import { TailorClient } from "@/services/client/tailor.client";
 import { useCartStore } from "@/store/useCartStore";
 
 export default function HomePage() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
+  const [tailors, setTailors] = useState<TailorProfile[]>([]);
+  const [services, setServices] = useState<StitchingServiceItem[]>([]);
 
   const [selectedCity, setSelectedCity] = useState<string>("all");
   const [selectedSpec, setSelectedSpec] = useState<string>("all");
@@ -45,10 +47,16 @@ export default function HomePage() {
   // Check auth on mount
   useEffect(() => {
     let mounted = true;
-    AuthClient.getCurrentUser()
-      .then((user) => {
+    // Load user auth session and real database tailors
+    Promise.all([
+      AuthClient.getCurrentUser(),
+      TailorClient.getTailors(),
+    ])
+      .then(([user, tailorData]) => {
         if (mounted) {
           setCurrentUser(user);
+          setTailors(tailorData.tailors);
+          setServices(tailorData.services);
           setAuthLoading(false);
         }
       })
@@ -76,7 +84,7 @@ export default function HomePage() {
 
   // Filter tailors for guest view
   const filteredTailors = useMemo(() => {
-    return MOCK_TAILORS.filter((t) => {
+    return tailors.filter((t) => {
       const matchesCity = selectedCity === "all" || t.city.toLowerCase() === selectedCity.toLowerCase();
       const matchesSpec =
         selectedSpec === "all" || t.specializations.some((s) => s.toLowerCase() === selectedSpec.toLowerCase());
@@ -89,31 +97,35 @@ export default function HomePage() {
 
       return matchesCity && matchesSpec && matchesSearch;
     });
-  }, [selectedCity, selectedSpec, searchQuery]);
+  }, [tailors, selectedCity, selectedSpec, searchQuery]);
 
   // Handle open booking from tailor card
   const handleOpenTailorBooking = (tailor: TailorProfile) => {
-    const defaultService = MOCK_STITCHING_SERVICES.find((s) => s.tailorId === tailor.id) || MOCK_STITCHING_SERVICES[0];
-    setBookingService(defaultService);
-    setBookingTailorName(tailor.masterTailorName);
+    const defaultService = services.find((s) => s.tailorId === tailor.id) || services[0];
+    if (defaultService) {
+      setBookingService(defaultService);
+      setBookingTailorName(tailor.masterTailorName);
+    }
   };
 
   const handleOpenServiceCustomize = (service: StitchingServiceItem, customTailorName?: string) => {
-    const tailor = MOCK_TAILORS.find((t) => t.id === service.tailorId) || MOCK_TAILORS[0];
+    const tailor = tailors.find((t) => t.id === service.tailorId) || tailors[0];
     setBookingService(service);
-    setBookingTailorName(customTailorName || tailor.masterTailorName);
+    setBookingTailorName(customTailorName || tailor?.masterTailorName || "Masterji");
   };
 
   // Quick book triggered from Hero Quick Estimator
   const handleQuickBook = (category: string, city: string) => {
     setSelectedCity(city);
     const matchingService =
-      MOCK_STITCHING_SERVICES.find(
+      services.find(
         (s) =>
           s.garmentType.toLowerCase().includes(category.toLowerCase()) ||
           s.name.toLowerCase().includes(category.toLowerCase())
-      ) || MOCK_STITCHING_SERVICES[0];
-    handleOpenServiceCustomize(matchingService);
+      ) || services[0];
+    if (matchingService) {
+      handleOpenServiceCustomize(matchingService);
+    }
   };
 
   // Trigger from interactive Live Style Studio
@@ -125,32 +137,35 @@ export default function HomePage() {
     totalPrice: number;
   }) => {
     const matchingService =
-      MOCK_STITCHING_SERVICES.find(
+      services.find(
         (s) =>
           s.garmentType.toLowerCase().includes(config.category.toLowerCase()) ||
           s.name.toLowerCase().includes(config.category.toLowerCase())
-      ) || MOCK_STITCHING_SERVICES[0];
-    handleOpenServiceCustomize(matchingService);
+      ) || services[0];
+    if (matchingService) {
+      handleOpenServiceCustomize(matchingService);
+    }
   };
 
   // Handle "+ सिलाई जोड़ें" on a fabric product from logged-in feed
   const handleCustomizeFabric = (product: Product) => {
-    // Map product category to a matching stitching service
-    let matchingService: StitchingServiceItem;
+    let matchingService: StitchingServiceItem | undefined;
     if (product.categorySlug === "blouse") {
-      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "blouse") || MOCK_STITCHING_SERVICES[0];
+      matchingService = services.find((s) => s.garmentType === "blouse") || services[0];
     } else if (product.categorySlug === "men") {
-      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "trouser" || s.garmentType === "kurta") || MOCK_STITCHING_SERVICES[1];
+      matchingService = services.find((s) => s.garmentType === "trouser" || s.garmentType === "kurta") || services[1];
     } else {
-      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "suit") || MOCK_STITCHING_SERVICES[2];
+      matchingService = services.find((s) => s.garmentType === "suit") || services[2] || services[0];
     }
 
-    const defaultTailor = MOCK_TAILORS.find((t) => t.id === matchingService.tailorId) || MOCK_TAILORS[0];
-    setBookingService({
-      ...matchingService,
-      name: `${product.name} (Custom Stitching)`,
-    });
-    setBookingTailorName(defaultTailor.masterTailorName);
+    if (matchingService) {
+      const defaultTailor = tailors.find((t) => t.id === matchingService!.tailorId) || tailors[0];
+      setBookingService({
+        ...matchingService,
+        name: `${product.name} (Custom Stitching)`,
+      });
+      setBookingTailorName(defaultTailor?.masterTailorName || "Masterji");
+    }
   };
 
   const scrollToTailors = () => {
@@ -260,7 +275,7 @@ export default function HomePage() {
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
-                    सिलाई रेट कार्ड ({MOCK_STITCHING_SERVICES.length})
+                    सिलाई रेट कार्ड ({services.length})
                   </button>
                 </div>
               </div>
@@ -365,7 +380,7 @@ export default function HomePage() {
                 )
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {MOCK_STITCHING_SERVICES.map((service) => (
+                  {services.map((service) => (
                     <StitchingServiceCard
                       key={service.id}
                       service={service}

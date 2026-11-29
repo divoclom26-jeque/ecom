@@ -66,6 +66,13 @@ To ensure NovaMart runs seamlessly alongside any other local projects:
   - Accents: Royal amber, terracotta, warm saffron (`amber-600`, `orange-600`, `amber-500`).
   - Typography: Deep charcoal/slate (`text-slate-900`, `text-stone-900`, `text-slate-700`) for flawless WCAG AAA readability and contrast.
 
+### ⚠️ Law 7: Absolute Zero Hardcoded Mock Data & Real Database Persistence Mandate
+- **Strict Prohibition:** Hardcoded in-memory mock datasets (`mockProducts.ts`, `mockTailors.ts`, `mockAdminData.ts`, inline fake arrays in UI components, mock recommendation lists, hardcoded capacity meters) are **permanently banned and prohibited across all workspaces**.
+- AI agents and developers MUST NEVER introduce mock arrays, fictional constant objects, or in-memory fallback datasets.
+- **Single Source of Truth (Database):** All entities (Products, Fabrics, Tailors, Stitching Services, Orders, Categories, Measurement Profiles, Bundles) must exist in and be queried from real database tables/collections (PostgreSQL 16 via Prisma ORM / MongoDB 7.0 / Redis 7).
+- **Service Layer Architecture:** All server services (`product.service.ts`, `tailor.service.ts`, `order.service.ts`, `recommendation.service.ts`) must execute live database queries (`prisma.<model>.findMany()`, etc.) and return real records.
+- **Database Seeding Mandate:** All demo, initial, and test datasets must be provisioned exclusively via official database seeds (`prisma/seed.ts` executed with `pnpm db:seed`) directly into PostgreSQL/MongoDB, never hardcoded into client or server TS/TSX source code.
+
 
 ---
 

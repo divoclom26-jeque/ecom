@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowUpRight, ArrowDownRight, DollarSign, ShoppingCart, Users, AlertTriangle } from "lucide-react";
-import { DashboardMetric } from "@/data/mockAdminData";
+import { DashboardMetric } from "@ecom/types";
 
 interface MetricsCardsProps {
   metrics: DashboardMetric[];

@@ -192,4 +192,16 @@ export interface StitchingServiceItem {
   description: string;
   neckOptions: string[];
   sleeveOptions: string[];
+  includesLining?: boolean;
+  bottomOptions?: string[];
+  rating?: number;
+  reviewCount?: number;
+}
+
+export interface DashboardMetric {
+  title: string;
+  value: string;
+  change: string;
+  trend: "up" | "down";
+  description: string;
 }
