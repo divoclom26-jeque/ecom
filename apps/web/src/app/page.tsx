@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Scissors,
   Filter,
   MapPin,
   Sparkles,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -19,10 +20,16 @@ import { LiveStyleStudio } from "@/components/home/LiveStyleStudio";
 import { PopularCategories } from "@/components/home/PopularCategories";
 import { FitGuaranteeBanner } from "@/components/home/FitGuaranteeBanner";
 import { TailorPartnerBanner } from "@/components/home/TailorPartnerBanner";
+import { LoggedInShoppingFeed } from "@/components/home/logged-in/LoggedInShoppingFeed";
 import { MOCK_TAILORS, MOCK_STITCHING_SERVICES } from "@/data/mockTailors";
-import { TailorProfile, StitchingServiceItem } from "@ecom/types";
+import { TailorProfile, StitchingServiceItem, Product } from "@ecom/types";
+import { AuthClient, AuthUser } from "@/services/client/auth.client";
+import { useCartStore } from "@/store/useCartStore";
 
 export default function HomePage() {
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
+
   const [selectedCity, setSelectedCity] = useState<string>("all");
   const [selectedSpec, setSelectedSpec] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -31,6 +38,30 @@ export default function HomePage() {
   // Selected for Custom Stitching Modal
   const [bookingService, setBookingService] = useState<StitchingServiceItem | null>(null);
   const [bookingTailorName, setBookingTailorName] = useState<string>("");
+
+  const addItem = useCartStore((state) => state.addItem);
+
+  // Check auth on mount
+  useEffect(() => {
+    let mounted = true;
+    AuthClient.getCurrentUser()
+      .then((user) => {
+        if (mounted) {
+          setCurrentUser(user);
+          setAuthLoading(false);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setCurrentUser(null);
+          setAuthLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const cities = ["all", "Jaipur", "Delhi", "Lucknow", "Mumbai"];
   const specializations = [
@@ -42,7 +73,7 @@ export default function HomePage() {
     "Alteration & Fitting",
   ];
 
-  // Filter tailors
+  // Filter tailors for guest view
   const filteredTailors = useMemo(() => {
     return MOCK_TAILORS.filter((t) => {
       const matchesCity = selectedCity === "all" || t.city.toLowerCase() === selectedCity.toLowerCase();
@@ -66,16 +97,15 @@ export default function HomePage() {
     setBookingTailorName(tailor.masterTailorName);
   };
 
-  const handleOpenServiceCustomize = (service: StitchingServiceItem) => {
+  const handleOpenServiceCustomize = (service: StitchingServiceItem, customTailorName?: string) => {
     const tailor = MOCK_TAILORS.find((t) => t.id === service.tailorId) || MOCK_TAILORS[0];
     setBookingService(service);
-    setBookingTailorName(tailor.masterTailorName);
+    setBookingTailorName(customTailorName || tailor.masterTailorName);
   };
 
   // Quick book triggered from Hero Quick Estimator
   const handleQuickBook = (category: string, city: string) => {
     setSelectedCity(city);
-    // Find matching service
     const matchingService =
       MOCK_STITCHING_SERVICES.find(
         (s) =>
@@ -102,6 +132,26 @@ export default function HomePage() {
     handleOpenServiceCustomize(matchingService);
   };
 
+  // Handle "+ सिलाई जोड़ें" on a fabric product from logged-in feed
+  const handleCustomizeFabric = (product: Product) => {
+    // Map product category to a matching stitching service
+    let matchingService: StitchingServiceItem;
+    if (product.categorySlug === "blouse") {
+      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "blouse") || MOCK_STITCHING_SERVICES[0];
+    } else if (product.categorySlug === "men") {
+      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "trouser" || s.garmentType === "kurta") || MOCK_STITCHING_SERVICES[1];
+    } else {
+      matchingService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "suit") || MOCK_STITCHING_SERVICES[2];
+    }
+
+    const defaultTailor = MOCK_TAILORS.find((t) => t.id === matchingService.tailorId) || MOCK_TAILORS[0];
+    setBookingService({
+      ...matchingService,
+      name: `${product.name} (Custom Stitching)`,
+    });
+    setBookingTailorName(defaultTailor.masterTailorName);
+  };
+
   const scrollToTailors = () => {
     const el = document.getElementById("tailors-section");
     if (el) {
@@ -110,191 +160,222 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-[#fffdfa]">
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
       <main className="flex-1">
-        {/* 1. Hero Section with Quick Estimator & Value Props */}
-        <HeroSection
-          onQuickBook={handleQuickBook}
-          onExploreClick={scrollToTailors}
-        />
-
-        {/* 2. How It Works (3 Steps Visual Walkthrough) */}
-        <HowItWorksSection />
-
-        {/* 3. Popular Garment Categories */}
-        <PopularCategories
-          onSelectCategory={(cat) => {
-            const el = document.getElementById("tailors-section");
-            if (el) el.scrollIntoView({ behavior: "smooth" });
-          }}
-        />
-
-        {/* 4. Interactive Live Style Studio (Keeps Visitors Engaged) */}
-        <LiveStyleStudio onCustomizeFinish={handleStudioFinish} />
-
-        {/* 5. Main Tailor Discovery & Marketplace Grid */}
-        <section id="tailors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          {/* Section Heading & View Tabs */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-200/80 text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-2">
-                <Sparkles className="w-3 h-3 text-amber-600" />
-                <span>वेरिफाइड कारीगर डायरेक्टरी</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                आपके शहर के टॉप मास्टर टेलर्स और बुटीक
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                {filteredTailors.length} वेरिफाइड टेलर्स उपलब्ध हैं जो आपके घर से पुराना नाप पिकअप करेंगे।
-              </p>
-            </div>
-
-            {/* View Switcher Tabs */}
-            <div className="flex items-center bg-slate-200/80 p-1 rounded-2xl shrink-0">
-              <button
-                onClick={() => setActiveTab("tailors")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === "tailors"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                मास्टरजी प्रोफाइल ({filteredTailors.length})
-              </button>
-              <button
-                onClick={() => setActiveTab("services")}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                  activeTab === "services"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                सिलाई रेट कार्ड ({MOCK_STITCHING_SERVICES.length})
-              </button>
+        {/* Shimmer skeleton while checking auth session */}
+        {authLoading ? (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6 animate-pulse">
+            <div className="h-20 bg-amber-100/50 rounded-2xl w-full" />
+            <div className="h-64 bg-stone-100 rounded-3xl w-full" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="h-72 bg-stone-100 rounded-2xl" />
+              <div className="h-72 bg-stone-100 rounded-2xl" />
+              <div className="h-72 bg-stone-100 rounded-2xl" />
+              <div className="h-72 bg-stone-100 rounded-2xl" />
             </div>
           </div>
+        ) : currentUser ? (
+          /* ============================================================ */
+          /* LOGGED-IN EXPERIENCE: High-Density Shopping & Atelier Feed   */
+          /* Zero hero pitch, zero repetitive marketing explanations     */
+          /* ============================================================ */
+          <LoggedInShoppingFeed
+            user={currentUser}
+            onAddToCart={(product) => addItem(product, 1)}
+            onCustomizeFabric={handleCustomizeFabric}
+            onBookTailor={handleOpenTailorBooking}
+            onOpenTailorService={handleOpenServiceCustomize}
+          />
+        ) : (
+          /* ============================================================ */
+          /* GUEST LANDING EXPERIENCE: Introductory Pitch & Value Props   */
+          /* ============================================================ */
+          <>
+            {/* 1. Hero Section with Quick Estimator & Value Props */}
+            <HeroSection
+              onQuickBook={handleQuickBook}
+              onExploreClick={scrollToTailors}
+            />
 
-          {/* Filter Pills (City + Specialization) */}
-          <div className="space-y-3 mb-8">
-            {/* City Selector */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5" /> शहर:
-              </span>
-              {cities.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setSelectedCity(c)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all border ${
-                    selectedCity === c
-                      ? "bg-amber-600 text-white border-amber-600 shadow-sm"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
-                  }`}
-                >
-                  {c === "all" ? "सभी शहर (पूरा भारत)" : c}
-                </button>
-              ))}
-            </div>
+            {/* 2. How It Works (3 Steps Visual Walkthrough) */}
+            <HowItWorksSection />
 
-            {/* Specialization Filter */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-                <Scissors className="w-3.5 h-3.5" /> खासियत:
-              </span>
-              {specializations.map((spec) => (
-                <button
-                  key={spec}
-                  onClick={() => setSelectedSpec(spec)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
-                    selectedSpec === spec
-                      ? "bg-amber-600 text-white border-amber-600 shadow-sm"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
-                  }`}
-                >
-                  {spec === "all" ? "सभी शैलियां (All Styles)" : spec}
-                </button>
-              ))}
-            </div>
-          </div>
+            {/* 3. Popular Garment Categories */}
+            <PopularCategories
+              onSelectCategory={(cat) => {
+                const el = document.getElementById("tailors-section");
+                if (el) el.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
 
-          {/* Active Filter Notice */}
-          {(selectedCity !== "all" || selectedSpec !== "all" || searchQuery) && (
-            <div className="mb-6 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between text-xs text-amber-900">
-              <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-amber-600" />
-                <span>
-                  फ़िल्टर लागू:{" "}
-                  {selectedCity !== "all" && <strong className="mr-2">शहर: {selectedCity}</strong>}
-                  {selectedSpec !== "all" && <strong className="mr-2">विशेषज्ञता: {selectedSpec}</strong>}
-                  {searchQuery && <strong>सर्च: &quot;{searchQuery}&quot;</strong>}
-                </span>
+            {/* 4. Interactive Live Style Studio */}
+            <LiveStyleStudio onCustomizeFinish={handleStudioFinish} />
+
+            {/* 5. Main Tailor Discovery & Marketplace Grid */}
+            <section id="tailors-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+              {/* Section Heading & View Tabs */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-50 text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-2 border border-amber-200">
+                    <Sparkles className="w-3 h-3 text-amber-600" />
+                    <span>वेरिफाइड कारीगर डायरेक्टरी</span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                    आपके शहर के टॉप मास्टर टेलर्स और बुटीक
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    {filteredTailors.length} वेरिफाइड टेलर्स उपलब्ध हैं जो आपके घर से पुराना नाप पिकअप करेंगे।
+                  </p>
+                </div>
+
+                {/* View Switcher Tabs */}
+                <div className="flex items-center bg-stone-100 p-1 rounded-2xl shrink-0 border border-stone-200">
+                  <button
+                    onClick={() => setActiveTab("tailors")}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      activeTab === "tailors"
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    मास्टरजी प्रोफाइल ({filteredTailors.length})
+                  </button>
+                  <button
+                    onClick={() => setActiveTab("services")}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                      activeTab === "services"
+                        ? "bg-white text-slate-900 shadow-sm"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    सिलाई रेट कार्ड ({MOCK_STITCHING_SERVICES.length})
+                  </button>
+                </div>
               </div>
-              <button
-                onClick={() => {
-                  setSelectedCity("all");
-                  setSelectedSpec("all");
-                  setSearchQuery("");
-                }}
-                className="font-bold text-amber-700 hover:underline"
-              >
-                सभी रीसेट करें
-              </button>
-            </div>
-          )}
 
-          {/* Main Content: Tailors or Services */}
-          {activeTab === "tailors" ? (
-            filteredTailors.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
-                <Scissors className="w-10 h-10 text-slate-400 mx-auto" />
-                <p className="text-base font-bold text-slate-800">इस फ़िल्टर में कोई मास्टरजी नहीं मिले</p>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  शहर बदलकर देखें या &apos;सभी शहर&apos; चुनें ताकि पूरे देश में डोरस्टेप पिकअप करने वाले मास्टरजी दिखाई दें।
-                </p>
-                <button
-                  onClick={() => {
-                    setSelectedCity("all");
-                    setSelectedSpec("all");
-                  }}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all"
-                >
-                  सभी मास्टरजी देखें
-                </button>
+              {/* Filter Pills (City + Specialization) */}
+              <div className="space-y-3 mb-8">
+                {/* City Selector */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5" /> शहर:
+                  </span>
+                  {cities.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => setSelectedCity(c)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all border ${
+                        selectedCity === c
+                          ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      {c === "all" ? "सभी शहर (पूरा भारत)" : c}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Specialization Filter */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                    <Scissors className="w-3.5 h-3.5" /> खासियत:
+                  </span>
+                  {specializations.map((spec) => (
+                    <button
+                      key={spec}
+                      onClick={() => setSelectedSpec(spec)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                        selectedSpec === spec
+                          ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                          : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      {spec === "all" ? "सभी शैलियां (All Styles)" : spec}
+                    </button>
+                  ))}
+                </div>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredTailors.map((tailor) => (
-                  <TailorCard
-                    key={tailor.id}
-                    tailor={tailor}
-                    onBookService={handleOpenTailorBooking}
-                  />
-                ))}
-              </div>
-            )
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {MOCK_STITCHING_SERVICES.map((service) => (
-                <StitchingServiceCard
-                  key={service.id}
-                  service={service}
-                  onCustomize={handleOpenServiceCustomize}
-                />
-              ))}
-            </div>
-          )}
-        </section>
 
-        {/* 6. Fit Guarantee & Doorstep Alterations Banner */}
-        <FitGuaranteeBanner />
+              {/* Active Filter Notice */}
+              {(selectedCity !== "all" || selectedSpec !== "all" || searchQuery) && (
+                <div className="mb-6 p-3 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-center justify-between text-xs text-amber-900">
+                  <div className="flex items-center gap-2">
+                    <Filter className="w-4 h-4 text-amber-600" />
+                    <span>
+                      फ़िल्टर लागू:{" "}
+                      {selectedCity !== "all" && <strong className="mr-2">शहर: {selectedCity}</strong>}
+                      {selectedSpec !== "all" && <strong className="mr-2">विशेषज्ञता: {selectedSpec}</strong>}
+                      {searchQuery && <strong>सर्च: &quot;{searchQuery}&quot;</strong>}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setSelectedCity("all");
+                      setSelectedSpec("all");
+                      setSearchQuery("");
+                    }}
+                    className="font-bold text-amber-700 hover:underline"
+                  >
+                    सभी रीसेट करें
+                  </button>
+                </div>
+              )}
 
-        {/* 7. Local Tailor & Boutique Partner Onboarding Banner */}
-        <TailorPartnerBanner />
+              {/* Main Content: Tailors or Services */}
+              {activeTab === "tailors" ? (
+                filteredTailors.length === 0 ? (
+                  <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-8 space-y-3">
+                    <Scissors className="w-10 h-10 text-slate-400 mx-auto" />
+                    <p className="text-base font-bold text-slate-800">इस फ़िल्टर में कोई मास्टरजी नहीं मिले</p>
+                    <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                      शहर बदलकर देखें या &apos;सभी शहर&apos; चुनें ताकि पूरे देश में डोरस्टेप पिकअप करने वाले मास्टरजी दिखाई दें।
+                    </p>
+                    <button
+                      onClick={() => {
+                        setSelectedCity("all");
+                        setSelectedSpec("all");
+                      }}
+                      className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all"
+                    >
+                      सभी मास्टरजी देखें
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filteredTailors.map((tailor) => (
+                      <TailorCard
+                        key={tailor.id}
+                        tailor={tailor}
+                        onBookService={handleOpenTailorBooking}
+                      />
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {MOCK_STITCHING_SERVICES.map((service) => (
+                    <StitchingServiceCard
+                      key={service.id}
+                      service={service}
+                      onCustomize={handleOpenServiceCustomize}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* 6. Fit Guarantee & Doorstep Alterations Banner */}
+            <FitGuaranteeBanner />
+
+            {/* 7. Local Tailor & Boutique Partner Onboarding Banner */}
+            <TailorPartnerBanner />
+          </>
+        )}
       </main>
 
-      {/* 8. Custom Stitching Booking Modal with 4-way Naap Engine */}
+      {/* Custom Stitching Booking Modal with 4-way Naap Engine */}
       <CustomStitchModal
         service={bookingService}
         tailorName={bookingTailorName}
