@@ -1,71 +1,68 @@
-# AGENTS.md - Developer & Agent Instructions for NovaMart Platform
+# AGENTS.md - Senior Developer & Staff Engineer AI Instructions for NovaMart
 
-This document outlines the architectural standards, security rules, conventions, and operational workflows for AI agents (including Gemini) working on this repository.
-
----
-
-## 1. Project Overview & Architecture
-
-NovaMart is an enterprise-scale e-commerce platform architected as a **Turborepo + pnpm monorepo**.
-
-```
-ecom/
-├── apps/
-│   ├── web/                    # Customer Storefront (Next.js 15, Tailwind, Zustand) -> Port 3000
-│   └── admin/                  # Operations & Admin Portal (Next.js 15, Tailwind) -> Port 3001
-├── packages/
-│   ├── types/                  # Shared TypeScript data contracts (@ecom/types)
-│   └── typescript-config/      # Standardized tsconfig presets (@ecom/typescript-config)
-├── docker/
-│   └── docker-compose.yml      # Multi-database container stack
-├── .env.example & .env         # Environment configuration
-├── pnpm-workspace.yaml         # PNPM workspaces configuration
-├── turbo.json                  # Turborepo task pipeline
-├── AGENTS.md                   # This instruction file
-└── SKILL.md                    # Core operational procedures and development workflows
-```
+This specification defines the exact mental models, architectural laws, security boundaries, and operational protocols required when an AI agent (including Gemini) works on the **NovaMart Enterprise Platform**.
 
 ---
 
-## 2. Critical Rules & Guardrails for Agents
+## 1. The Senior Developer Philosophy for AI Collaboration
 
-### ⚠️ Rule 1: Zero Internal Technology Disclosure in UI (STRICT)
-- **NEVER** mention internal technologies (such as PostgreSQL, MongoDB, Redis, Next.js, Docker, Turborepo, or project phases) anywhere in user-facing UI copy, labels, tooltips, or footers.
-- All storefront copy must read as a high-end, commercial, production-ready e-commerce store (e.g., "100% Authentic", "Fast Express Shipping", "Secure 256-Bit SSL Payments").
-- In `next.config.mjs`, keep `poweredByHeader: false` to avoid leaking server technology in HTTP headers.
+Senior and Staff Engineers do not use AI as a magic code generator; they treat AI as a **high-speed pair programmer and execution engine bounded by strict contracts**.
 
-### ⚠️ Rule 2: Strictly Decoupled Ports (Host Port Conflict Prevention)
-To avoid collisions with other projects running on the developer's machine:
-- **Customer Storefront:** Port `3000`
-- **Admin Operations Portal:** Port `3001`
-- **PostgreSQL:** Port `5434` (mapped to container 5432)
-- **MongoDB:** Port `27018` (mapped to container 27017)
-- **Redis:** Port `6380` (mapped to container 6379)
-*Do NOT revert database ports back to default 5432, 27017, or 6379.*
+### Core Tenets:
+1. **Deterministic over Guesswork:** Never assume business rules or database schemas. When requirements are ambiguous, stop and ask clarifying questions instead of hallucinating logic.
+2. **The "Plan-Act-Verify-Commit" Loop:**
+   - **Plan:** Present an architectural summary and list of touched files before writing code.
+   - **Act:** Execute surgical, modular changes adhering to design patterns. Never overwrite an entire 300-line file when a 5-line diff suffices.
+   - **Verify:** Run actual builds (`pnpm build`), lint checks, and runtime curls before declaring completion.
+   - **Commit:** Create atomic, conventional Git commits with clean diffs.
+3. **Least Privilege Context:** Do not touch or refactor unrelated files outside the specific task scope.
+4. **Zero Technical Debt Policy:** Every new API route must use the Service Layer. Every new entity must have TypeScript data contracts.
 
-### ⚠️ Rule 3: Strict Service Layer Pattern
-- **Never** write direct database queries or raw array operations inside route handlers (`app/api/**/route.ts`) or UI components.
-- Always use the dedicated Service Layer:
-  - **Backend Logic:** `apps/web/src/services/server/` (`product.service.ts`, `cart.service.ts`, `order.service.ts`).
-  - **Frontend Fetching:** `apps/web/src/services/client/` (`api.client.ts`, `product.client.ts`).
+---
 
-### ⚠️ Rule 4: Secret Management & Git Safety
-- Never commit `.env` or any secret API keys.
-- Keep `.gitignore` updated for `.env`, `docker/data/`, `.next/`, `node_modules/`, and build artifacts.
+## 2. Architectural Laws (Strict Non-Negotiables)
+
+### ⚠️ Law 1: Absolute Zero Internal Technology Disclosure in UI
+- **Strict Rule:** End users must NEVER see internal stack names (PostgreSQL, MongoDB, Redis, Next.js, Turborepo, Docker, Monorepo, or Project Phase numbers) in user-facing UI, tooltips, footers, or copy.
+- Storefront copy must read as a premium, commercial consumer brand (*"100% Authentic", "Fast Express Shipping", "Secure 256-Bit SSL Payments"*).
+- Ensure `poweredByHeader: false` in `next.config.mjs` to prevent server header leakage.
+
+### ⚠️ Law 2: Strict Service Layer Pattern (Separation of Concerns)
+- **UI Components (`components/`):** Purely presentational and user-interaction state. No database queries, no direct third-party fetch calls.
+- **Route Handlers (`app/api/**/route.ts`):** Only handle HTTP parsing, schema validation, and status codes. Immediately delegate business logic to backend services.
+- **Backend Services (`services/server/`):** Own all business calculations (taxes, shipping rules, inventory checks, database queries).
+- **Client Services (`services/client/`):** Centralized, typed API clients for making fetch calls from the UI.
+
+### ⚠️ Law 3: Isolated Network Ports & Conflict Prevention
+To ensure NovaMart runs seamlessly alongside any other local projects:
+- **Storefront Node:** `http://localhost:3000`
+- **Admin Operations Node:** `http://localhost:3001`
+- **PostgreSQL 16:** Host Port `5434` (mapped to container 5432)
+- **MongoDB 7.0:** Host Port `27018` (mapped to container 27017)
+- **Redis 7:** Host Port `6380` (mapped to container 6379)
+*Never revert database ports back to default 5432, 27017, or 6379.*
+
+### ⚠️ Law 4: Strict Type Safety & Single Source of Truth
+- **Zero `any`:** All data models (`Product`, `Order`, `CartItem`, `Category`, `UserAddress`) must be defined in `packages/types/src/index.ts` and imported via `@ecom/types`.
+- Never duplicate types across apps. If `apps/admin` and `apps/web` both use an entity, it belongs in `@ecom/types`.
+
+### ⚠️ Law 5: Secret Management & Git Hygiene
+- Never commit `.env` or any production secrets, API tokens, or credentials.
+- Keep `.gitignore` strictly updated for `.env`, `docker/data/`, `.next/`, `node_modules/`, and `.turbo/`.
 
 ---
 
 ## 3. Database Segregation Strategy
 
-| Database | Role & Purpose | What Data Belongs Here? |
-| :--- | :--- | :--- |
-| **PostgreSQL 16** (Relational / ACID) | Financial & Relational Ledger | Users, Authentication, Wallets, Orders, Invoices, Strict Inventory Count |
-| **MongoDB 7.0** (Document Store) | Flexible Product Catalog | Multi-attribute Catalog (RAM, Size, Colors), Customer Reviews, Audit Activity Logs |
-| **Redis 7** (In-Memory Cache) | Low-latency Operations | Cart Sessions, Auth Token Cache, Rate Limiting, Frequently Viewed Products |
+| Database | Technology | Architectural Role | What Data Lives Here? |
+| :--- | :--- | :--- | :--- |
+| **Relational (ACID)** | **PostgreSQL 16** (Prisma ORM) | Financial Ledger & Transactions | Users, Auth, Wallets, Orders, Invoices, Strict Stock Counts |
+| **Document Store** | **MongoDB 7.0** (Mongoose) | Flexible Multi-Category Catalog | Variant Specs (RAM, Size, Color), Product Reviews, Activity Audit Logs |
+| **In-Memory Cache** | **Redis 7** (`ioredis`) | High-Speed Cache & Session Store | Cart Sessions, Auth Token Cache, Rate Limiting, High-Traffic Products |
 
 ---
 
-## 4. Development Commands & Workflow
+## 4. Developer & Agent Commands
 
 ```bash
 # 1. Start all databases in background
@@ -74,16 +71,16 @@ docker compose --env-file .env -f docker/docker-compose.yml up -d
 # 2. Stop databases
 docker compose -f docker/docker-compose.yml down
 
-# 3. Start both Storefront (3000) and Admin (3001) concurrently
+# 3. Start Storefront (3000) and Admin Portal (3001) concurrently
 pnpm dev
 
 # 4. Start only Storefront
 pnpm --filter web dev
 
-# 5. Start only Admin Portal
+# 5. Start only Admin Operations Portal
 pnpm --filter admin dev
 
-# 6. Typecheck and build verification across all packages
+# 6. Typecheck and verify production build across all workspaces
 pnpm build
 
 # 7. Add dependencies to specific apps
@@ -93,10 +90,10 @@ pnpm --filter admin add <package-name>
 
 ---
 
-## 5. Coding Standards & Conventions
+## 5. Coding Standards & Styling Conventions
 
-- **Language:** TypeScript (Strict mode).
-- **Styling:** Tailwind CSS with utility classes; standard `postcss.config.js` with `module.exports` (do NOT use `.mjs` for PostCSS).
-- **Icons:** `lucide-react`.
-- **State Management:** Zustand for lightweight client state (Cart, Wishlist).
-- **Types:** Define all cross-app entities (Product, Category, Order, CartItem, Address) in `packages/types/src/index.ts` and import via `@ecom/types`.
+- **Language:** TypeScript (Strict mode enabled, `isolatedModules: true`).
+- **Styling:** Tailwind CSS with utility classes; standard `postcss.config.js` using CommonJS (`module.exports = { plugins: { tailwindcss: {}, autoprefixer: {} } }`). Never use `.mjs` for PostCSS in this monorepo to avoid dev server stylesheet race conditions.
+- **Icons:** `lucide-react` (tree-shakeable named imports).
+- **State Management:** Zustand for client stores (`useCartStore.ts`).
+- **Defensive API Design:** All routes must return standard envelope `{ success: boolean, data?: T, error?: string }` with appropriate HTTP status codes (400, 401, 403, 404, 500).
