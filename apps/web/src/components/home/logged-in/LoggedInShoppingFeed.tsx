@@ -1,31 +1,40 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import { AuthUser } from "@/services/client/auth.client";
 import { Product, TailorProfile, StitchingServiceItem } from "@ecom/types";
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "@/data/mockProducts";
+import { MOCK_PRODUCTS } from "@/data/mockProducts";
 import { MOCK_TAILORS, MOCK_STITCHING_SERVICES } from "@/data/mockTailors";
 import { MemberDopamineHeader } from "./MemberDopamineHeader";
 import { ResumeSmartPill } from "./ResumeSmartPill";
-import { DailyKarkhanaDrop } from "./DailyKarkhanaDrop";
 import { LiveAtelierTicker } from "./LiveAtelierTicker";
-import { NaapPassportVaultCard } from "./NaapPassportVaultCard";
-import { TailorCard } from "@/components/tailor/TailorCard";
+import {
+  FacetedSidebarFilters,
+  CatalogFilterState,
+  DEFAULT_FILTER_STATE,
+} from "@/components/catalog/FacetedSidebarFilters";
+import { ActiveFilterTags } from "@/components/catalog/ActiveFilterTags";
+import { CatalogSortBar, SortOption } from "@/components/catalog/CatalogSortBar";
+import { SmartBundleCarousel, TailoringBundle } from "@/components/recommendations/SmartBundleCarousel";
+import { CityTrendingCarousel } from "@/components/recommendations/CityTrendingCarousel";
+import { OpenSlotMasterjiCard } from "@/components/recommendations/OpenSlotMasterjiCard";
 import {
   Scissors,
   ShoppingBag,
-  Sparkles,
-  ArrowRight,
-  Filter,
-  Check,
   Star,
-  MapPin,
-  Clock,
+  Check,
+  RotateCcw,
+  Sparkles,
+  Heart,
+  Eye,
 } from "lucide-react";
 
 interface LoggedInShoppingFeedProps {
   user: AuthUser;
+  searchQuery?: string;
+  activeCategory?: string;
+  onSelectCategory?: (category: string) => void;
   onAddToCart: (product: Product) => void;
   onCustomizeFabric: (product: Product) => void;
   onBookTailor: (tailor: TailorProfile) => void;
@@ -34,13 +43,30 @@ interface LoggedInShoppingFeedProps {
 
 export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
   user,
+  searchQuery = "",
+  activeCategory = "all",
+  onSelectCategory,
   onAddToCart,
   onCustomizeFabric,
   onBookTailor,
   onOpenTailorService,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [filters, setFilters] = useState<CatalogFilterState>({
+    ...DEFAULT_FILTER_STATE,
+    category: activeCategory !== "all" ? activeCategory : "all",
+  });
+
+  const [sortBy, setSortBy] = useState<SortOption>("recommended");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
+
+  // Sync category when parent ribbon updates
+  React.useEffect(() => {
+    if (activeCategory) {
+      setFilters((prev) => ({ ...prev, category: activeCategory }));
+    }
+  }, [activeCategory]);
 
   const handleQuickAdd = (p: Product) => {
     onAddToCart(p);
@@ -48,235 +74,384 @@ export const LoggedInShoppingFeed: React.FC<LoggedInShoppingFeedProps> = ({
     setTimeout(() => setJustAddedId(null), 1500);
   };
 
-  const filteredProducts = MOCK_PRODUCTS.filter((p) => {
-    if (selectedCategory === "all") return true;
-    return p.categorySlug === selectedCategory;
-  });
+  const toggleWishlist = (productId: string) => {
+    setWishlistIds((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+  };
+
+  const getMaterialString = (mat?: string | string[]): string => {
+    if (!mat) return "";
+    return Array.isArray(mat) ? mat.join(" ") : mat;
+  };
+
+  // Filter & Sort Logic
+  const filteredProducts = useMemo(() => {
+    let result = [...MOCK_PRODUCTS];
+
+    // Search Query
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.categorySlug.toLowerCase().includes(q) ||
+          (p.attributes?.material && getMaterialString(p.attributes.material).toLowerCase().includes(q))
+      );
+    }
+
+    // Category
+    if (filters.category && filters.category !== "all") {
+      result = result.filter((p) => {
+        if (filters.category === "unstitched-suits") {
+          return p.categorySlug === "suit" || p.categorySlug === "unstitched-suits";
+        }
+        if (filters.category === "sarees-blouses") {
+          return p.categorySlug === "blouse" || p.categorySlug === "saree";
+        }
+        if (filters.category === "mens-suiting") {
+          return p.categorySlug === "men" || p.categorySlug === "suiting";
+        }
+        if (filters.category === "fabrics-by-meter") {
+          return p.categorySlug === "fabric" || p.categorySlug === "fabrics-by-meter";
+        }
+        return p.categorySlug === filters.category;
+      });
+    }
+
+    // Materials
+    if (filters.selectedMaterials.length > 0) {
+      result = result.filter((p) => {
+        const mat = getMaterialString(p.attributes?.material).toLowerCase();
+        return filters.selectedMaterials.some((selectedMat) => {
+          if (selectedMat === "chanderi") return mat.includes("chanderi") || p.name.includes("चंदेरी");
+          if (selectedMat === "cotton") return mat.includes("cotton") || p.name.includes("कॉटन") || p.name.includes("सांगानेरी");
+          if (selectedMat === "banarasi") return mat.includes("banarasi") || p.name.includes("बनारसी") || mat.includes("brocade");
+          if (selectedMat === "wool-linen") return mat.includes("wool") || p.name.includes("रेमंड");
+          if (selectedMat === "linen") return mat.includes("linen") || p.name.includes("लिनेन");
+          if (selectedMat === "chikankari") return mat.includes("georgette") || p.name.includes("चिकनकारी");
+          return false;
+        });
+      });
+    }
+
+    // Price Band
+    if (filters.priceBand !== "all") {
+      result = result.filter((p) => {
+        if (filters.priceBand === "under-999") return p.price < 999;
+        if (filters.priceBand === "1000-2499") return p.price >= 1000 && p.price <= 2499;
+        if (filters.priceBand === "2500-4999") return p.price >= 2500 && p.price <= 4999;
+        if (filters.priceBand === "5000-plus") return p.price >= 5000;
+        return true;
+      });
+    }
+
+    // Stitching Combo Toggle
+    if (filters.stitchingComboOnly) {
+      result = result.filter((p) => p.categorySlug !== "accessory");
+    }
+
+    // Min Rating
+    if (filters.minRating > 0) {
+      result = result.filter((p) => p.rating >= filters.minRating);
+    }
+
+    // City Relevance (mock tag)
+    if (filters.selectedCity !== "all") {
+      result = result.filter((p) => {
+        const text = (p.name + " " + p.description).toLowerCase();
+        if (filters.selectedCity === "jaipur") return text.includes("jaipur") || text.includes("sanganer") || text.includes("chanderi");
+        if (filters.selectedCity === "delhi") return text.includes("delhi") || text.includes("banarasi") || text.includes("raymond");
+        if (filters.selectedCity === "lucknow") return text.includes("lucknow") || text.includes("chikankari");
+        if (filters.selectedCity === "mumbai") return text.includes("mumbai") || text.includes("linen");
+        return true;
+      });
+    }
+
+    // Sorting
+    result.sort((a, b) => {
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      if (sortBy === "rating") return b.rating - a.rating;
+      if (sortBy === "fastest") return (b.reviewCount || 0) - (a.reviewCount || 0);
+      return 0; // recommended
+    });
+
+    return result;
+  }, [filters, sortBy, searchQuery]);
+
+  // Count active filters
+  const activeFilterCount =
+    (filters.category !== "all" ? 1 : 0) +
+    filters.selectedMaterials.length +
+    (filters.priceBand !== "all" ? 1 : 0) +
+    (filters.deliverySpeed !== "all" ? 1 : 0) +
+    (filters.selectedCity !== "all" ? 1 : 0) +
+    (filters.stitchingComboOnly ? 1 : 0) +
+    (filters.minRating > 0 ? 1 : 0);
+
+  const resetAllFilters = () => {
+    setFilters(DEFAULT_FILTER_STATE);
+    onSelectCategory?.("all");
+  };
 
   return (
-    <div className="min-h-screen bg-[#fffdfa] text-slate-900 pb-20">
+    <div className="min-h-screen bg-[#fffdfa] text-slate-900 pb-24">
       
-      {/* 1. VIP Reception & Sticky Wallet Header */}
+      {/* 1. VIP Welcome & Balance Strip */}
       <MemberDopamineHeader user={user} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pt-6">
         
-        {/* 2. The Zeigarnik Resume Journey Pill */}
+        {/* 2. Incomplete Journey Resume Pill */}
         <ResumeSmartPill
           onResumeClick={() => {
-            const blouseService = MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "blouse") || MOCK_STITCHING_SERVICES[0];
+            const blouseService =
+              MOCK_STITCHING_SERVICES.find((s) => s.garmentType === "blouse") ||
+              MOCK_STITCHING_SERVICES[0];
             onOpenTailorService(blouseService, "Royal Rajputana Boutique");
           }}
         />
 
-        {/* 3. Daily 11 AM Atelier Drop & Real-Time Slot Scarcity */}
-        <DailyKarkhanaDrop
-          onSelectDrop={(dropId) => {
-            const matchingService = MOCK_STITCHING_SERVICES[0];
-            onOpenTailorService(matchingService, "Master Jagdish");
+        {/* 3. Recommendation Module 1: Frequently Stitched Together Bundles */}
+        <SmartBundleCarousel
+          onAddBundleToCart={(bundle: TailoringBundle) => {
+            const matchingProduct =
+              MOCK_PRODUCTS.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
+              MOCK_PRODUCTS[0];
+            onAddToCart(matchingProduct);
+          }}
+          onCustomizeBundle={(bundle: TailoringBundle) => {
+            const matchingProduct =
+              MOCK_PRODUCTS.find((p) => p.name.includes(bundle.fabricName.slice(0, 8))) ||
+              MOCK_PRODUCTS[0];
+            onCustomizeFabric(matchingProduct);
           }}
         />
 
         {/* 4. Live Social Proof Ticker */}
         <LiveAtelierTicker />
 
-        {/* 5. Sticky Category Micro-Pills Navigation */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                एक्सक्लूसिव फ़ैब्रिक्स व परिधान कैटलॉग
-              </h3>
-              <p className="text-xs text-slate-500">
-                सीधे कारीगरों से अनस्टिच्ड कपड़े चुनें और 1-क्लिक में मास्टरजी सिलाई जोड़ें।
-              </p>
-            </div>
+        {/* 5. Main Commerce Section: 2-Column Desktop Grid / Drawer on Mobile */}
+        <div className="pt-2">
+          
+          <div className="flex flex-col lg:flex-row gap-8 items-start">
+            
+            {/* Left 280px Faceted Sidebar Filters */}
+            <FacetedSidebarFilters
+              filters={filters}
+              onChange={(updated) => {
+                setFilters(updated);
+                if (updated.category !== activeCategory) {
+                  onSelectCategory?.(updated.category);
+                }
+              }}
+              onReset={resetAllFilters}
+              isOpenMobile={mobileFiltersOpen}
+              onCloseMobile={() => setMobileFiltersOpen(false)}
+              totalResultsCount={filteredProducts.length}
+            />
 
-            <span className="text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-              {filteredProducts.length} उपलब्ध वस्त्र
-            </span>
-          </div>
+            {/* Right Main Catalog Grid */}
+            <div className="flex-1 min-w-0 w-full space-y-4">
+              
+              {/* Sort Bar */}
+              <CatalogSortBar
+                totalCount={filteredProducts.length}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                onOpenMobileFilters={() => setMobileFiltersOpen(true)}
+                activeFilterCount={activeFilterCount}
+              />
 
-          {/* Micro-Pill Horizontal Scroller */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {MOCK_CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat.slug;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.slug)}
-                  className={`whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-                    isSelected
-                      ? "bg-amber-600 text-white border-amber-600 shadow-sm"
-                      : "bg-white text-slate-700 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
-                  }`}
-                >
-                  {cat.name}
-                  {cat.itemCount && (
-                    <span
-                      className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] ${
-                        isSelected ? "bg-amber-700 text-amber-100" : "bg-stone-100 text-stone-600"
-                      }`}
-                    >
-                      {cat.itemCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+              {/* Active Filter Tags */}
+              <ActiveFilterTags
+                filters={filters}
+                onRemoveCategory={() => {
+                  setFilters((prev) => ({ ...prev, category: "all" }));
+                  onSelectCategory?.("all");
+                }}
+                onRemoveMaterial={(matId) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    selectedMaterials: prev.selectedMaterials.filter((m) => m !== matId),
+                  }))
+                }
+                onRemovePriceBand={() => setFilters((prev) => ({ ...prev, priceBand: "all" }))}
+                onRemoveDeliverySpeed={() => setFilters((prev) => ({ ...prev, deliverySpeed: "all" }))}
+                onRemoveCity={() => setFilters((prev) => ({ ...prev, selectedCity: "all" }))}
+                onRemoveStitchingCombo={() => setFilters((prev) => ({ ...prev, stitchingComboOnly: false }))}
+                onRemoveRating={() => setFilters((prev) => ({ ...prev, minRating: 0 }))}
+                onResetAll={resetAllFilters}
+              />
 
-        {/* 6. The "Infinite Binge" Dense Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {filteredProducts.map((product) => {
-            const isJustAdded = justAddedId === product.id;
-            const stitchingBundleOffer = product.attributes?.StitchingBundle || "+ सिलाई केवल ₹499";
-
-            return (
-              <div
-                key={product.id}
-                className="group relative bg-white border border-stone-200/90 hover:border-amber-400 rounded-2xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-              >
-                <div>
-                  {/* Image with Aspect ratio */}
-                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-stone-100 mb-3">
-                    <Image
-                      src={product.thumbnail}
-                      alt={product.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-
-                    {/* Tag badge */}
-                    {product.brand && (
-                      <span className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-bold px-2.5 py-1 rounded-full border border-stone-200/80 shadow-xs">
-                        {product.brand}
-                      </span>
-                    )}
-
-                    {product.discountPercentage && (
-                      <span className="absolute top-2.5 right-2.5 bg-amber-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs">
-                        {product.discountPercentage}% OFF
-                      </span>
-                    )}
+              {/* Empty State */}
+              {filteredProducts.length === 0 ? (
+                <div className="bg-white border border-stone-200 rounded-3xl p-12 text-center space-y-4 shadow-xs">
+                  <div className="w-16 h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <Sparkles className="w-8 h-8" />
                   </div>
-
-                  {/* Title & Category */}
-                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-700 transition-colors line-clamp-2 leading-snug">
-                    {product.name}
-                  </h4>
-
-                  <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
-                    {product.shortDescription || product.description}
-                  </p>
-
-                  {/* Rating snippet */}
-                  <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold mt-2">
-                    <Star className="w-3.5 h-3.5 fill-current" />
-                    <span>{product.rating}</span>
-                    <span className="text-slate-400 font-normal text-[11px]">
-                      ({product.reviewCount} खरीदार)
-                    </span>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                      चयनित फ़िल्टर के अनुसार कोई परिधान नहीं मिला
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                      कृपया फ़िल्टर रीसेट करें या कोई अन्य श्रेणी या कपड़ा सामग्री चुनें।
+                    </p>
                   </div>
-
-                  {/* Bundled Stitching Banner */}
-                  <div className="mt-2.5 p-2 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between text-[11px]">
-                    <span className="text-amber-900 font-semibold flex items-center gap-1">
-                      <Scissors className="w-3 h-3 text-amber-700" />
-                      <span>{stitchingBundleOffer}</span>
-                    </span>
-                    <span className="text-[10px] text-emerald-700 font-bold">100% फिट गारंटी</span>
-                  </div>
+                  <button
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-amber-600/20"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>सभी फ़िल्टर साफ़ करें</span>
+                  </button>
                 </div>
+              ) : (
+                /* Dense Product Cards Grid (3 Columns on Desktop) */
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {filteredProducts.map((p) => {
+                    const isAdded = justAddedId === p.id;
+                    const isWishlisted = wishlistIds.includes(p.id);
+                    const discountPercent = p.originalPrice
+                      ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+                      : null;
 
-                {/* Price & Action Buttons */}
-                <div className="mt-4 pt-3 border-t border-stone-100 space-y-2">
-                  <div className="flex items-baseline justify-between">
-                    <div>
-                      <span className="text-[10px] text-slate-400 block uppercase font-semibold">कपड़े का मूल्य</span>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-base font-black text-slate-900 font-mono tabular-nums">
-                          ₹{product.price.toLocaleString("en-IN")}
-                        </span>
-                        {product.originalPrice && (
-                          <span className="text-xs text-slate-400 line-through font-mono">
-                            ₹{product.originalPrice.toLocaleString("en-IN")}
-                          </span>
-                        )}
+                    return (
+                      <div
+                        key={p.id}
+                        className="bg-white border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between hover:border-amber-400 hover:shadow-xl transition-all duration-300 group"
+                      >
+                        {/* Top Image Section */}
+                        <div className="relative aspect-4/3 rounded-xl overflow-hidden bg-stone-100 border border-stone-100">
+                          <Image
+                            src={p.images[0]}
+                            alt={p.name}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+
+                          {/* Origin / Special Craft Pill */}
+                          <div className="absolute top-2.5 left-2.5">
+                            <span className="text-[10px] font-black text-amber-950 bg-amber-100/90 backdrop-blur-xs px-2 py-0.5 rounded-md border border-amber-300/60 shadow-2xs">
+                              {Array.isArray(p.attributes?.material)
+                                ? p.attributes.material[0]
+                                : p.attributes?.material || "हस्तकला"}
+                            </span>
+                          </div>
+
+                          {/* Wishlist Heart Button */}
+                          <button
+                            onClick={() => toggleWishlist(p.id)}
+                            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center text-slate-600 hover:text-amber-600 shadow-xs transition-colors"
+                            title="विशलिस्ट में जोड़ें"
+                          >
+                            <Heart
+                              className={`w-4 h-4 ${
+                                isWishlisted ? "fill-rose-500 text-rose-500" : ""
+                              }`}
+                            />
+                          </button>
+
+                          {/* Discount Pill */}
+                          {discountPercent && (
+                            <span className="absolute bottom-2.5 left-2.5 text-[10px] font-black text-white bg-emerald-600 px-2 py-0.5 rounded-md shadow-2xs">
+                              {discountPercent}% छूट
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Middle Details Section */}
+                        <div className="pt-3.5 space-y-2">
+                          <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                              <span>{p.rating}</span>
+                              <span className="text-[10px] text-slate-400">({p.reviewCount})</span>
+                            </div>
+                            <span className="text-[11px] text-slate-500 truncate">
+                              • 100% ऑथेंटिक
+                            </span>
+                          </div>
+
+                          <h4 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-amber-700 transition-colors">
+                            {p.name}
+                          </h4>
+
+                          {/* Dual Pricing */}
+                          <div className="pt-2 border-t border-stone-100">
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-base font-black text-slate-900 font-mono">
+                                ₹{p.price.toLocaleString("en-IN")}
+                              </span>
+                              {p.originalPrice && (
+                                <span className="text-xs text-slate-400 line-through font-mono">
+                                  ₹{p.originalPrice.toLocaleString("en-IN")}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] font-bold text-amber-800 mt-0.5">
+                              ✂️ + सिलाई केवल ₹499 (100% फिट गारंटी)
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Dual Action Buttons */}
+                        <div className="mt-4 pt-3 border-t border-stone-100 flex gap-2">
+                          {/* Option 1: Unstitched Fabric */}
+                          <button
+                            onClick={() => handleQuickAdd(p)}
+                            disabled={isAdded}
+                            className={`flex-1 py-2 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all border ${
+                              isAdded
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                                : "bg-white hover:bg-stone-50 text-slate-800 border-stone-200 hover:border-stone-300"
+                            }`}
+                          >
+                            {isAdded ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>जुड़ा!</span>
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingBag className="w-3.5 h-3.5 text-slate-600" />
+                                <span>कपड़ा लें</span>
+                              </>
+                            )}
+                          </button>
+
+                          {/* Option 2: Stitching Bundle */}
+                          <button
+                            onClick={() => onCustomizeFabric(p)}
+                            className="flex-1 py-2 px-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-600/20"
+                          >
+                            <Scissors className="w-3.5 h-3.5" />
+                            <span>सिलाई जोड़ें</span>
+                          </button>
+                        </div>
+
                       </div>
-                    </div>
-                  </div>
-
-                  {/* 2 Action Buttons */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => handleQuickAdd(product)}
-                      className={`py-2 px-2.5 min-h-[40px] rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 border ${
-                        isJustAdded
-                          ? "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-white text-slate-800 border-stone-200 hover:bg-stone-50"
-                      }`}
-                    >
-                      {isJustAdded ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>जुड़ गया</span>
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingBag className="w-3.5 h-3.5 text-slate-500" />
-                          <span>सिर्फ कपड़ा</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      onClick={() => onCustomizeFabric(product)}
-                      className="py-2 px-2.5 min-h-[40px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs active:scale-95 flex items-center justify-center gap-1"
-                    >
-                      <Scissors className="w-3.5 h-3.5" />
-                      <span>+ सिलाई जोड़ें</span>
-                    </button>
-                  </div>
+                    );
+                  })}
                 </div>
+              )}
 
-              </div>
-            );
-          })}
+            </div>
+          </div>
+
         </div>
 
-        {/* 7. The Naap Passport Vault Card */}
-        <NaapPassportVaultCard
-          onSchedulePickup={() => {
-            const defaultTailor = MOCK_TAILORS[0];
-            onBookTailor(defaultTailor);
-          }}
+        {/* 6. Recommendation Module 2: Trending in your City */}
+        <CityTrendingCarousel
+          currentCityName={filters.selectedCity !== "all" ? filters.selectedCity : "Jaipur"}
+          onAddToCart={onAddToCart}
+          onCustomize={onCustomizeFabric}
         />
 
-        {/* 8. Top Masterjis Near You Carousel */}
-        <div className="space-y-4 pt-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                आपके शहर के टॉप रेटेड मास्टरजी व बुटीक
-              </h3>
-              <p className="text-xs text-slate-500">
-                15+ वर्षों का हुनर • 2-इंच इनर मार्जिन सिलाई • 100% फिटिंग की गारंटी
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {MOCK_TAILORS.map((tailor) => (
-              <TailorCard
-                key={tailor.id}
-                tailor={tailor}
-                onBookService={onBookTailor}
-              />
-            ))}
-          </div>
-        </div>
+        {/* 7. Recommendation Module 3: Masterjis Open Capacity Slots */}
+        <OpenSlotMasterjiCard onSelectTailor={onBookTailor} />
 
       </div>
     </div>

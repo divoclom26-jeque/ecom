@@ -33,6 +33,7 @@ export default function HomePage() {
   const [selectedCity, setSelectedCity] = useState<string>("all");
   const [selectedSpec, setSelectedSpec] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
   const [activeTab, setActiveTab] = useState<"tailors" | "services">("tailors");
 
   // Selected for Custom Stitching Modal
@@ -161,7 +162,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fffdfa]">
-      <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <Navbar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+        showCategoryRibbon={true}
+      />
 
       <main className="flex-1">
         {/* Shimmer skeleton while checking auth session */}
@@ -183,6 +190,9 @@ export default function HomePage() {
           /* ============================================================ */
           <LoggedInShoppingFeed
             user={currentUser}
+            searchQuery={searchQuery}
+            activeCategory={activeCategory}
+            onSelectCategory={setActiveCategory}
             onAddToCart={(product) => addItem(product, 1)}
             onCustomizeFabric={handleCustomizeFabric}
             onBookTailor={handleOpenTailorBooking}
