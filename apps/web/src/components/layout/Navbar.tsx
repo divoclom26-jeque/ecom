@@ -8,9 +8,6 @@ import {
   Heart,
   Menu,
   X,
-  Sparkles,
-  ShieldCheck,
-  Truck,
 } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 
@@ -26,24 +23,6 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all">
-      {/* Top micro-banner */}
-      <div className="bg-slate-900 text-slate-200 text-xs py-1.5 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Grand Launch: Free Express Shipping across India on orders over ₹999</span>
-          </div>
-          <div className="hidden md:flex items-center gap-4 text-slate-400 text-xs">
-            <span className="flex items-center gap-1">
-              <Truck className="w-3.5 h-3.5 text-emerald-400" /> Fast Delivery
-            </span>
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" /> 100% Genuine Products
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Main Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
