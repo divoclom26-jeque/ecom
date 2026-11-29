@@ -25,7 +25,7 @@ export const StitchingServiceCard: React.FC<StitchingServiceCardProps> = ({
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
         />
-        <div className="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md text-amber-800 border border-amber-200/90 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
           <Sparkles className="w-3 h-3" />
           <span>Handcrafted Tailoring</span>
         </div>

@@ -87,7 +87,7 @@ export function PopularCategories({ onSelectCategory }: PopularCategoriesProps) 
                   fill
                   className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/20">
+                <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-slate-900 text-[10px] font-bold px-2.5 py-1 rounded-full border border-stone-200/90 shadow-xs">
                   {cat.tag}
                 </div>
               </div>

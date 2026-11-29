@@ -73,7 +73,7 @@ export default function AdminPage() {
   const headerInfo = getTabHeader();
 
   return (
-    <div className="flex min-h-screen bg-[#090d16] text-slate-100">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       {/* Sidebar */}
       <AdminSidebar
         activeTab={activeTab}
@@ -102,17 +102,17 @@ export default function AdminPage() {
 
               {/* Quick Actions & Low Stock Bar */}
               {lowStockCount > 0 && (
-                <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5 text-rose-300">
-                    <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2.5 text-rose-800">
+                    <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                     <span>
-                      <strong className="text-white">{lowStockCount} items</strong> have fallen below
+                      <strong className="text-rose-950">{lowStockCount} items</strong> have fallen below
                       minimum safety stock thresholds (≤ 8 units). Restock recommended.
                     </span>
                   </div>
                   <button
                     onClick={() => setActiveTab("inventory")}
-                    className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition-colors shrink-0 shadow-xs"
                   >
                     View Low Inventory
                   </button>
@@ -123,16 +123,16 @@ export default function AdminPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-white tracking-tight">
+                    <h3 className="text-base font-bold text-slate-900 tracking-tight">
                       Recent Orders
                     </h3>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       Live inbound order queue across regions
                     </p>
                   </div>
                   <button
                     onClick={() => setActiveTab("orders")}
-                    className="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1"
+                    className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold flex items-center gap-1"
                   >
                     <span>View All Orders</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -174,12 +174,12 @@ export default function AdminPage() {
 
           {/* Customers Tab */}
           {activeTab === "customers" && (
-            <div className="p-8 rounded-3xl bg-slate-900/60 border border-sidebar-border text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-xs text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto border border-emerald-100">
                 <Users className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-white">Buyer Cohort Management</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <h3 className="text-base font-bold text-slate-900">Buyer Cohort Management</h3>
+              <p className="text-xs text-slate-600 max-w-md mx-auto">
                 4,820 active registered customer profiles tracked. In Phase 3, full user auth and purchase histories connect here.
               </p>
             </div>
@@ -188,35 +188,35 @@ export default function AdminPage() {
           {/* Settings Tab */}
           {activeTab === "settings" && (
             <div className="space-y-4 max-w-2xl">
-              <div className="p-6 rounded-3xl bg-slate-900/60 border border-sidebar-border space-y-4">
-                <h3 className="text-sm font-bold text-white">Commercial Rules & Logistics</h3>
+              <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-4">
+                <h3 className="text-sm font-bold text-slate-900">Commercial Rules & Logistics</h3>
                 <div className="space-y-3 text-xs">
-                  <div className="flex justify-between items-center py-2 border-b border-sidebar-border">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
                     <div>
-                      <p className="font-semibold text-white">Free Shipping Threshold</p>
-                      <p className="text-slate-400">Orders above this amount receive free delivery</p>
+                      <p className="font-semibold text-slate-900">Free Shipping Threshold</p>
+                      <p className="text-slate-500">Orders above this amount receive free delivery</p>
                     </div>
-                    <span className="font-mono font-bold text-emerald-400 bg-slate-950 px-3 py-1.5 rounded-lg border border-sidebar-border">
+                    <span className="font-mono font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
                       ₹999
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center py-2 border-b border-sidebar-border">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
                     <div>
-                      <p className="font-semibold text-white">Standard Delivery Fee</p>
-                      <p className="text-slate-400">Flat rate applied below free shipping threshold</p>
+                      <p className="font-semibold text-slate-900">Standard Delivery Fee</p>
+                      <p className="text-slate-500">Flat rate applied below free shipping threshold</p>
                     </div>
-                    <span className="font-mono font-bold text-slate-200 bg-slate-950 px-3 py-1.5 rounded-lg border border-sidebar-border">
+                    <span className="font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
                       ₹99
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center py-2 border-b border-sidebar-border">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100">
                     <div>
-                      <p className="font-semibold text-white">Applicable Goods & Services Tax (GST)</p>
-                      <p className="text-slate-400">Calculated on taxable subtotal</p>
+                      <p className="font-semibold text-slate-900">Applicable Goods & Services Tax (GST)</p>
+                      <p className="text-slate-500">Calculated on taxable subtotal</p>
                     </div>
-                    <span className="font-mono font-bold text-slate-200 bg-slate-950 px-3 py-1.5 rounded-lg border border-sidebar-border">
+                    <span className="font-mono font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
                       18%
                     </span>
                   </div>

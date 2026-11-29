@@ -93,7 +93,7 @@ export function LiveStyleStudio({ onCustomizeFinish }: LiveStyleStudioProps) {
                     onClick={() => setSelectedCategory(c.id as any)}
                     className={`p-3 rounded-2xl text-center border transition-all duration-200 active:scale-[0.98] ${
                       selectedCategory === c.id
-                        ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                        ? "bg-amber-600 text-white border-amber-600 shadow-sm"
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"
                     }`}
                   >
@@ -208,54 +208,54 @@ export function LiveStyleStudio({ onCustomizeFinish }: LiveStyleStudioProps) {
 
           {/* Right Column: Live Calculated Summary Card */}
           <div className="lg:col-span-5">
-            <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-7 space-y-5 border border-slate-800 shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Scissors className="w-3.5 h-3.5" /> आपका कस्टमाइज़्ड डिज़ाइन
+            <div className="bg-gradient-to-b from-amber-50/70 via-white to-amber-50/40 text-slate-900 rounded-2xl p-6 sm:p-7 space-y-5 border border-amber-200/90 shadow-xl">
+              <div className="flex items-center justify-between border-b border-amber-200/70 pb-3">
+                <span className="text-xs font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1.5">
+                  <Scissors className="w-3.5 h-3.5 text-amber-600" /> आपका कस्टमाइज़्ड डिज़ाइन
                 </span>
-                <span className="text-[11px] text-slate-400 font-mono">100% Fit Guarantee</span>
+                <span className="text-[11px] text-amber-700/80 font-medium font-mono">100% Fit Guarantee</span>
               </div>
 
               {/* Specs Summary Table */}
               <div className="space-y-2.5 text-xs">
-                <div className="flex justify-between py-1 border-b border-slate-800/80">
-                  <span className="text-slate-400">कपड़ा / टाइप:</span>
-                  <span className="font-bold text-white capitalize">{selectedCategory}</span>
+                <div className="flex justify-between py-1 border-b border-amber-100">
+                  <span className="text-slate-500">कपड़ा / टाइप:</span>
+                  <span className="font-bold text-slate-900 capitalize">{selectedCategory}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-slate-800/80">
-                  <span className="text-slate-400">गले का स्टाइल:</span>
-                  <span className="font-bold text-amber-300">{neckline}</span>
+                <div className="flex justify-between py-1 border-b border-amber-100">
+                  <span className="text-slate-500">गले का स्टाइल:</span>
+                  <span className="font-bold text-amber-700">{neckline}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-slate-800/80">
-                  <span className="text-slate-400">बाजू (Sleeves):</span>
-                  <span className="font-bold text-amber-300">{sleeve}</span>
+                <div className="flex justify-between py-1 border-b border-amber-100">
+                  <span className="text-slate-500">बाजू (Sleeves):</span>
+                  <span className="font-bold text-amber-700">{sleeve}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-slate-800/80">
-                  <span className="text-slate-400">अस्तर फैब्रिक:</span>
-                  <span className="font-bold text-white capitalize">
+                <div className="flex justify-between py-1 border-b border-amber-100">
+                  <span className="text-slate-500">अस्तर फैब्रिक:</span>
+                  <span className="font-bold text-slate-900 capitalize">
                     {lining === "pure_cotton" ? "प्योर कॉटन" : lining === "crepe" ? "क्रेप" : "नो अस्तर"}
                   </span>
                 </div>
                 {selectedCategory === "blouse" && (
-                  <div className="flex justify-between py-1 border-b border-slate-800/80">
-                    <span className="text-slate-400">पैडिंग कप्स:</span>
-                    <span className="font-bold text-white">{hasPads ? "शामिल (Yes)" : "नहीं (No)"}</span>
+                  <div className="flex justify-between py-1 border-b border-amber-100">
+                    <span className="text-slate-500">पैडिंग कप्स:</span>
+                    <span className="font-bold text-slate-900">{hasPads ? "शामिल (Yes)" : "नहीं (No)"}</span>
                   </div>
                 )}
               </div>
 
               {/* Total Price */}
-              <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-2 border-t border-amber-200/80 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-slate-400 block uppercase font-semibold">
+                  <span className="text-[10px] text-slate-500 block uppercase font-semibold">
                     सिलाई + फैब्रिक चार्ज
                   </span>
-                  <span className="text-2xl font-black text-amber-400 font-mono tabular-nums">
+                  <span className="text-2xl font-black text-amber-700 font-mono tabular-nums">
                     ₹{totalPrice}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400">
-                  डिलीवरी: <strong>3-4 दिन</strong>
+                <span className="text-[11px] text-slate-500">
+                  डिलीवरी: <strong className="text-slate-800">3-4 दिन</strong>
                 </span>
               </div>
 
@@ -271,18 +271,18 @@ export function LiveStyleStudio({ onCustomizeFinish }: LiveStyleStudioProps) {
                     totalPrice,
                   })
                 }
-                className="w-full py-3.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition-all duration-200 active:scale-[0.98] shadow-md shadow-amber-500/20 flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-sm transition-all duration-200 active:scale-[0.98] shadow-md shadow-amber-600/25 flex items-center justify-center gap-2"
               >
                 <span>यह डिज़ाइन मास्टरजी को भेजें</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400 pt-1">
+              <div className="flex items-center justify-center gap-4 text-[11px] text-slate-600 pt-1">
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> पुराना नाप पिकअप
+                  <Check className="w-3.5 h-3.5 text-emerald-600" /> पुराना नाप पिकअप
                 </span>
                 <span className="flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" /> 7-दिन फ्री अल्टरेशन
+                  <Check className="w-3.5 h-3.5 text-emerald-600" /> 7-दिन फ्री अल्टरेशन
                 </span>
               </div>
             </div>

@@ -18,6 +18,10 @@ Amateur AI code looks generic, flat, and inconsistent. Senior and Staff Frontend
    - **Empty / Error / Edge Case**
 3. **Defensive Layouts:** Layouts must never break when real-world data is injected (long names, missing avatars, network timeouts, multi-line titles, zero items in list).
 4. **Touch & Accessibility by Default:** Interactive targets must be at least **44×44px** on touch devices. All icons must have accessible labels (`aria-label` or `sr-only`). Focus rings must be razor-sharp.
+5. **STRICT MANDATE: Absolute Restriction on Dark Theme & Dark Backgrounds:**
+   - Dark backgrounds (`bg-slate-900`, `bg-slate-950`, `bg-black`, `bg-zinc-900`, `bg-gray-900`) and dark canvas themes are **STRICTLY FORBIDDEN**.
+   - The entire platform design must be 100% **Light, Warm, Radiant, and High-End Indian Royal Bespoke Luxury**.
+   - Permitted Palette: Soft ivory, warm pearl, pristine cream (`bg-amber-50/40`, `bg-stone-50`, `bg-orange-50/20`), crisp white cards (`bg-white`), warm royal gold/amber accents (`bg-amber-600`, `bg-amber-500`), delicate warm borders (`border-stone-200`, `border-amber-200/70`), and crisp high-contrast dark typography (`text-slate-900`, `text-stone-900`). Never dark backgrounds.
 
 ---
 

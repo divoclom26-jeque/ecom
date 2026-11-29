@@ -58,6 +58,15 @@ To ensure NovaMart runs seamlessly alongside any other local projects:
 - Never commit `.env` or any production secrets, API tokens, or credentials.
 - Keep `.gitignore` strictly updated for `.env`, `docker/data/`, `.next/`, `node_modules/`, and `.turbo/`.
 
+### ⚠️ Law 6: Absolute Zero Dark Theme & Dark Canvas Policy
+- **Strict Mandate:** Storefront pages, dashboards, modals, banners, and components must NEVER use dark mode or dark canvas backgrounds (`bg-slate-900`, `bg-slate-950`, `bg-black`, `bg-zinc-900`, `bg-gray-900`). Dark themes are **permanently restricted**.
+- The entire design language must be 100% **Light, Warm, Radiant, and Royal Indian Bespoke Luxury**:
+  - Backgrounds: Warm ivory, pearl cream, soft stone (`bg-[#fffdfa]`, `bg-amber-50/40`, `bg-stone-50`).
+  - Cards & Modals: Crisp elevated white (`bg-white`) with warm borders (`border-stone-200`, `border-amber-200/70`) and soft ambient shadows (`shadow-sm`, `shadow-md`, `shadow-xl`).
+  - Accents: Royal amber, terracotta, warm saffron (`amber-600`, `orange-600`, `amber-500`).
+  - Typography: Deep charcoal/slate (`text-slate-900`, `text-stone-900`, `text-slate-700`) for flawless WCAG AAA readability and contrast.
+
+
 ---
 
 ## 3. Database Segregation Strategy

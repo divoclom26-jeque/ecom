@@ -15,9 +15,9 @@ const config: Config = {
           600: "#059669",
         },
         sidebar: {
-          bg: "#090d16",
-          border: "#171f2e",
-          hover: "#141d2e",
+          bg: "#ffffff",
+          border: "#e2e8f0",
+          hover: "#f8fafc",
         },
       },
       fontFamily: {

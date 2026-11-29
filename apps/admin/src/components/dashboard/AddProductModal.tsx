@@ -62,16 +62,16 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-slate-900 border border-sidebar-border rounded-3xl p-6 w-full max-w-lg text-slate-200 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-sidebar-border pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg text-slate-800 shadow-2xl space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-base font-bold text-white">Add New Inventory Item</h3>
+            <Package className="w-5 h-5 text-emerald-600" />
+            <h3 className="text-base font-bold text-slate-900">Add New Inventory Item</h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -79,81 +79,81 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block text-slate-400 mb-1 font-semibold">Product Title *</label>
+            <label className="block text-slate-600 mb-1 font-semibold">Product Title *</label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. UltraFit Wireless Earbuds"
-              className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-slate-400 mb-1 font-semibold">Brand / Manufacturer</label>
+              <label className="block text-slate-600 mb-1 font-semibold">Brand / Manufacturer</label>
               <input
                 type="text"
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 placeholder="e.g. SoundWave"
-                className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1 font-semibold">SKU Code</label>
+              <label className="block text-slate-600 mb-1 font-semibold">SKU Code</label>
               <input
                 type="text"
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
                 placeholder="e.g. SW-EB-01"
-                className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-slate-400 mb-1 font-semibold">Selling Price (₹) *</label>
+              <label className="block text-slate-600 mb-1 font-semibold">Selling Price (₹) *</label>
               <input
                 type="number"
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="3999"
-                className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500 font-mono"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white font-mono transition-colors"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1 font-semibold">MRP Price (₹)</label>
+              <label className="block text-slate-600 mb-1 font-semibold">MRP Price (₹)</label>
               <input
                 type="number"
                 value={originalPrice}
                 onChange={(e) => setOriginalPrice(e.target.value)}
                 placeholder="4999"
-                className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500 font-mono"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white font-mono transition-colors"
               />
             </div>
             <div>
-              <label className="block text-slate-400 mb-1 font-semibold">Stock Units *</label>
+              <label className="block text-slate-600 mb-1 font-semibold">Stock Units *</label>
               <input
                 type="number"
                 required
                 value={stockCount}
                 onChange={(e) => setStockCount(e.target.value)}
                 placeholder="50"
-                className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500 font-mono"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white font-mono transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-slate-400 mb-1 font-semibold">Category</label>
+            <label className="block text-slate-600 mb-1 font-semibold">Category</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
             >
               <option value="Electronics">Electronics</option>
               <option value="Fashion">Fashion</option>
@@ -163,13 +163,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-slate-400 mb-1 font-semibold">Description</label>
+            <label className="block text-slate-600 mb-1 font-semibold">Description</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Short product overview..."
-              className="w-full bg-slate-950 border border-sidebar-border rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-emerald-600 focus:bg-white transition-colors"
             />
           </div>
 
@@ -177,13 +177,13 @@ export const AddProductModal: React.FC<AddProductModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold"
+              className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center gap-1.5 shadow-md shadow-emerald-600/20"
+              className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Add to Catalog</span>

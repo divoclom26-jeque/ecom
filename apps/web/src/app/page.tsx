@@ -189,7 +189,7 @@ export default function HomePage() {
                   onClick={() => setSelectedCity(c)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all border ${
                     selectedCity === c
-                      ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                      ? "bg-amber-600 text-white border-amber-600 shadow-sm"
                       : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
                   }`}
                 >
@@ -258,7 +258,7 @@ export default function HomePage() {
                     setSelectedCity("all");
                     setSelectedSpec("all");
                   }}
-                  className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition-all"
                 >
                   सभी मास्टरजी देखें
                 </button>

@@ -216,12 +216,12 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
               {/* Cart Button */}
               <button
                 onClick={toggleCart}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-900 hover:bg-amber-600 text-white transition-all duration-200 shadow-sm active:scale-95"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white transition-all duration-200 shadow-sm active:scale-95"
               >
                 <div className="relative">
                   <ShoppingBag className="w-4 h-4" />
                   {totalItems > 0 && (
-                    <span className="absolute -top-2 -right-2 bg-amber-500 text-slate-950 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center animate-pulse">
+                    <span className="absolute -top-2 -right-2 bg-white text-amber-800 text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">
                       {totalItems}
                     </span>
                   )}

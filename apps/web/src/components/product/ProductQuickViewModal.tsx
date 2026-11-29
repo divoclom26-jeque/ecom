@@ -46,7 +46,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
       <div
         className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 max-h-[90vh] flex flex-col md:flex-row"
         onClick={(e) => e.stopPropagation()}
@@ -195,7 +195,7 @@ export const ProductQuickViewModal: React.FC<ProductQuickViewModalProps> = ({
               className={`flex-1 py-3 px-6 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 ${
                 added
                   ? "bg-emerald-600 text-white"
-                  : "bg-slate-900 hover:bg-brand-600 text-white"
+                  : "bg-amber-600 hover:bg-amber-700 text-white"
               }`}
             >
               {added ? (

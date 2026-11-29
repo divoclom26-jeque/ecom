@@ -108,7 +108,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-fadeIn">
       <div
         className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -142,7 +142,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px]">1</span>
+                <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center text-[10px]">1</span>
                 <span>Select Your Measurement (नाप) Method</span>
               </h4>
               <span className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
@@ -275,7 +275,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
           {/* Step 2: Custom Design Options */}
           <div className="space-y-4 pt-2 border-t border-slate-100">
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-5 h-5 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px]">2</span>
+              <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center text-[10px]">2</span>
               <span>Design & Style Preferences (गला व आस्तीन)</span>
             </h4>
 
@@ -292,7 +292,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
                     onClick={() => setSelectedNeck(opt)}
                     className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-all ${
                       activeNeck === opt
-                        ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                        ? "bg-amber-600 text-white border-amber-600 shadow-sm"
                         : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
                     }`}
                   >
@@ -315,7 +315,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
                     onClick={() => setSelectedSleeve(opt)}
                     className={`px-3 py-1.5 rounded-xl border text-[11px] font-semibold transition-all ${
                       activeSleeve === opt
-                        ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                        ? "bg-amber-600 text-white border-amber-600 shadow-sm"
                         : "bg-white text-slate-700 border-slate-200 hover:border-slate-300"
                     }`}
                   >
@@ -415,7 +415,7 @@ export const CustomStitchModal: React.FC<CustomStitchModalProps> = ({
           <button
             onClick={handleConfirmAndAddToCart}
             className={`w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 ${
-              added ? "bg-emerald-600 text-white" : "bg-slate-900 hover:bg-brand-600 text-white"
+              added ? "bg-emerald-600 text-white" : "bg-amber-600 hover:bg-amber-700 text-white"
             }`}
           >
             {added ? (

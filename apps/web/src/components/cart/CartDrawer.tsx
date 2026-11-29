@@ -71,7 +71,7 @@ export const CartDrawer: React.FC = () => {
       {/* Backdrop */}
       <div
         onClick={handleCloseAndReset}
-        className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -108,7 +108,7 @@ export const CartDrawer: React.FC = () => {
               </div>
               <button
                 onClick={handleCloseAndReset}
-                className="mt-4 px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-brand-600 transition-colors"
+                className="mt-4 px-6 py-2.5 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors shadow-sm"
               >
                 Continue Shopping
               </button>
@@ -149,7 +149,7 @@ export const CartDrawer: React.FC = () => {
                     </p>
                     <button
                       onClick={closeCart}
-                      className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-brand-600 transition-colors"
+                      className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors shadow-sm"
                     >
                       Browse Products
                     </button>
@@ -248,7 +248,7 @@ export const CartDrawer: React.FC = () => {
                   <button
                     onClick={handleCheckout}
                     disabled={isCheckingOut}
-                    className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-brand-600 text-white font-semibold text-xs tracking-wide uppercase transition-all duration-200 shadow-md active:scale-95 flex items-center justify-center gap-2"
+                    className="w-full py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs tracking-wide uppercase transition-all duration-200 shadow-md active:scale-95 flex items-center justify-center gap-2"
                   >
                     {isCheckingOut ? (
                       <span className="inline-block animate-pulse">Processing Order...</span>

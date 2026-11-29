@@ -44,13 +44,13 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Filter catalog by SKU, name..."
-            className="w-full bg-slate-900 border border-sidebar-border rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+            className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 shadow-xs"
           />
         </div>
 
         <button
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 active:scale-95 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs active:scale-95 transition-all"
         >
           <Plus className="w-4 h-4" />
           <span>Add New Product</span>
@@ -58,11 +58,11 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
       </div>
 
       {/* Catalog Table */}
-      <div className="rounded-2xl border border-sidebar-border bg-slate-900/60 overflow-hidden">
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-sidebar-border bg-slate-900/90 text-slate-400 font-semibold uppercase text-[10px] tracking-wider">
+              <tr className="border-b border-slate-200 bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] tracking-wider">
                 <th className="py-3.5 px-4">Item</th>
                 <th className="py-3.5 px-4">SKU</th>
                 <th className="py-3.5 px-4">Category</th>
@@ -71,7 +71,7 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
                 <th className="py-3.5 px-4">Health Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-sidebar-border text-slate-300">
+            <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredProducts.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="text-center py-12 text-slate-500 text-xs">
@@ -84,10 +84,10 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
                   const isOutOfStock = p.stockCount === 0;
 
                   return (
-                    <tr key={p.id} className="hover:bg-slate-800/40 transition-colors">
+                    <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-slate-800 shrink-0 border border-sidebar-border">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
                             <Image
                               src={p.thumbnail}
                               alt={p.name}
@@ -96,39 +96,39 @@ export const InventoryManagement: React.FC<InventoryManagementProps> = ({
                             />
                           </div>
                           <div>
-                            <span className="font-semibold text-white block line-clamp-1">
+                            <span className="font-semibold text-slate-900 block line-clamp-1">
                               {p.name}
                             </span>
-                            <span className="text-[10px] text-slate-400">{p.brand}</span>
+                            <span className="text-[10px] text-slate-500">{p.brand}</span>
                           </div>
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 font-mono text-slate-300 font-semibold">{p.sku}</td>
+                      <td className="py-3.5 px-4 font-mono text-slate-700 font-semibold">{p.sku}</td>
 
-                      <td className="py-3.5 px-4 text-slate-400">{p.category}</td>
+                      <td className="py-3.5 px-4 text-slate-500">{p.category}</td>
 
-                      <td className="py-3.5 px-4 font-bold text-white font-mono">
+                      <td className="py-3.5 px-4 font-bold text-slate-900 font-mono">
                         ₹{p.price.toLocaleString("en-IN")}
                       </td>
 
-                      <td className="py-3.5 px-4 font-bold font-mono text-slate-200">
+                      <td className="py-3.5 px-4 font-bold font-mono text-slate-700">
                         {p.stockCount} units
                       </td>
 
                       <td className="py-3.5 px-4">
                         {isOutOfStock ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
                             <AlertTriangle className="w-3 h-3" />
                             <span>Out of Stock</span>
                           </span>
                         ) : isLowStock ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                             <AlertTriangle className="w-3 h-3" />
                             <span>Low Stock Alert</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>Healthy Stock</span>
                           </span>
