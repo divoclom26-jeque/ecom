@@ -43,8 +43,8 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 <span className="text-xl font-extrabold tracking-tight text-slate-900">
                   Nova<span className="text-brand-600">Mart</span>
                 </span>
-                <span className="text-[10px] uppercase tracking-wider font-semibold text-brand-600 -mt-1">
-                  Online Store
+                <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-600 -mt-1">
+                  Custom Tailoring
                 </span>
               </div>
             </div>
@@ -58,8 +58,8 @@ export const Navbar: React.FC<NavbarProps> = ({ searchQuery, onSearchChange }) =
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search premium electronics, fashion, lifestyle..."
-                className="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-full focus:bg-white focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/10 transition-all placeholder:text-slate-400"
+                placeholder="Search master tailors, designer blouse, bespoke kurta, city..."
+                className="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 border border-transparent rounded-full focus:bg-white focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/10 transition-all placeholder:text-slate-400"
               />
               {searchQuery && (
                 <button

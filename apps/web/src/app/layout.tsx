@@ -3,8 +3,8 @@ import "./globals.css";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 
 export const metadata: Metadata = {
-  title: "NovaMart | Premium Online Shopping Destination",
-  description: "Discover curated high-performance electronics, fashion, and lifestyle essentials with fast shipping and 100% genuine products.",
+  title: "NovaMart | India's Custom Tailoring & Masterji Marketplace",
+  description: "Connect with verified neighborhood master tailors and boutiques across India. Custom designer blouses, bespoke suits, and festive kurtas with 100% fit guarantee.",
 };
 
 export default function RootLayout({

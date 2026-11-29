@@ -28,6 +28,8 @@ export interface Product {
   brand: string;
   sku: string;
   attributes?: Record<string, string | string[]>;
+  tailorId?: string;
+  tailorName?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -48,6 +50,14 @@ export interface CartItem {
   product: Product;
   quantity: number;
   selectedAttributes?: Record<string, string>;
+  customTailoringDetails?: {
+    tailorName: string;
+    measurementMethod: string;
+    neckStyle?: string;
+    sleeveStyle?: string;
+    liningOption?: string;
+    referencePhotoUrl?: string;
+  };
   unitPrice: number;
   totalPrice: number;
 }
@@ -108,4 +118,78 @@ export interface Order {
   shippingAddress: UserAddress;
   createdAt: string;
   updatedAt: string;
+}
+
+// ==========================================
+// CUSTOM TAILORING & MASTERJI DATA CONTRACTS
+// ==========================================
+
+export type TailorSpecialization =
+  | "Ladies Boutique"
+  | "Gents Suiting"
+  | "Bridal & Festive"
+  | "Kurta Specialist"
+  | "Daily Casuals"
+  | "Alteration & Fitting";
+
+export interface TailorProfile {
+  id: string;
+  name: string;
+  masterTailorName: string;
+  slug: string;
+  phone: string;
+  city: string;
+  locality: string;
+  state: string;
+  experienceYears: number;
+  specializations: TailorSpecialization[];
+  rating: number;
+  reviewCount: number;
+  completedStitches: number;
+  turnaroundDays: number;
+  startingPrice: number;
+  avatar: string;
+  shopImages: string[];
+  isVerified: boolean;
+  providesHomeVisit: boolean;
+  sampleGarmentPickupSupported: boolean;
+  bio: string;
+}
+
+export type MeasurementMethod =
+  | "sample_garment"   // Send best-fitting old garment
+  | "online_custom"    // Step-by-step measurements
+  | "home_visit"       // Tailor visits home
+  | "standard_size";   // Standard size (38, 40, 42, 44)
+
+export interface MeasurementProfile {
+  id: string;
+  profileName: string;
+  garmentType: "blouse" | "kurta" | "suit" | "trouser" | "shirt" | "lehenga";
+  method: MeasurementMethod;
+  measurements?: {
+    chest?: number;
+    waist?: number;
+    hip?: number;
+    shoulder?: number;
+    sleeveLength?: number;
+    neckFrontDepth?: number;
+    neckBackDepth?: number;
+    garmentLength?: number;
+  };
+  specialNotes?: string;
+}
+
+export interface StitchingServiceItem {
+  id: string;
+  tailorId: string;
+  name: string;
+  garmentType: "blouse" | "kurta" | "suit" | "trouser" | "shirt" | "lehenga";
+  basePrice: number;
+  liningIncludedPrice: number;
+  turnaroundDays: number;
+  image: string;
+  description: string;
+  neckOptions: string[];
+  sleeveOptions: string[];
 }

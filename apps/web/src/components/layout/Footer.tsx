@@ -60,7 +60,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Your trusted destination for premium audio, personal computing, curated fashion, and modern lifestyle essentials.
+              Connecting India&apos;s finest neighborhood master tailors and bespoke boutiques with customers nationwide. Doorstep garment pickup, precision custom measurements, and 100% perfect fit guarantee.
             </p>
             {/* Accepted Payments */}
             <div className="pt-2">
@@ -88,23 +88,23 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold text-white mb-4">Shop Categories</h5>
+            <h5 className="text-sm font-semibold text-white mb-4">Custom Tailoring Services</h5>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li className="hover:text-white transition-colors cursor-pointer">Consumer Electronics</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Premium Fashion & Apparel</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Home & Living Essentials</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Gaming & Tech Gear</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Acoustics & Headphones</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Designer Blouse Stitching</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Men&apos;s Bespoke Kurtas & Pajamas</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Salwar Kameez & Anarkali Suits</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Bespoke 2-Piece Suits & Blazers</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Bridal Lehengas & Gowns</li>
             </ul>
           </div>
 
           <div>
-            <h5 className="text-sm font-semibold text-white mb-4">Customer Care</h5>
+            <h5 className="text-sm font-semibold text-white mb-4">Customer Care & Guarantees</h5>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li className="hover:text-white transition-colors cursor-pointer">Track Your Order</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Shipping & Delivery Policy</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Returns & Instant Refunds</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Brand Warranty Information</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Track Stitching Order</li>
+              <li className="hover:text-white transition-colors cursor-pointer">2-Way Pickup & Delivery Policy</li>
+              <li className="hover:text-white transition-colors cursor-pointer">7-Day Free Alteration Guarantee</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Naap / Measurement Guidelines</li>
               <li className="hover:text-white transition-colors cursor-pointer">Terms of Service & Privacy</li>
             </ul>
           </div>
