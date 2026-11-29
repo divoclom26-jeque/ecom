@@ -2,6 +2,8 @@
 
 A production-grade, highly scalable e-commerce platform architecture built as an enterprise monorepo using **Turborepo** and **pnpm workspaces**.
 
+> 📖 **AI Agent & Developer Master Index:** Read [`MASTER_INDEX.md`](./MASTER_INDEX.md) (or `master.md`) for the complete central directory of all engineering, design, security, and algorithmic specifications.
+
 ---
 
 ## 🏛️ Enterprise Architecture Overview
